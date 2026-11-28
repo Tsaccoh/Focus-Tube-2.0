@@ -1371,7 +1371,7 @@ body.full main { padding-block: 24px; }
     stopAmbient();
     notice(location.protocol === "file:" ? fileNotice
       : parsed.mix ? "That link is a YouTube Mix, which YouTube doesn’t let other sites play as a list, so just this video will play. For a full list, use a normal playlist link." : "");
-    store.set("url", url);
+    store.set("url", SAMPLE_VIDEOS.includes(url) ? "" : url);   // samples are never remembered
     $("videoTitle").textContent = "Loading video…";
     try { await loadApi(); }
     catch { notice("Couldn’t reach YouTube. Check your internet connection and try again."); $("videoTitle").textContent = "No video loaded"; return; }
@@ -1569,7 +1569,7 @@ body.full main { padding-block: 24px; }
       return;
     }
     notice("");
-    store.set("url", url);
+    store.set("url", SAMPLE_VIDEOS.includes(url) ? "" : url);   // samples are never remembered
     // Stop and remove the YouTube player.
     if (player) { try { player.destroy(); } catch {} player = null; }
     ready = false;
@@ -2673,7 +2673,8 @@ body.full main { padding-block: 24px; }
     splash.addEventListener("click", hide); // click to skip
   })();
 
-  const startUrl = store.get("url", DEFAULT_URL);
+  let startUrl = store.get("url", DEFAULT_URL);
+  if (SAMPLE_VIDEOS.includes(startUrl)) { startUrl = DEFAULT_URL; store.set("url", ""); }   // forget an old sample
   $("url").value = startUrl;
   updateSoundPick();
   if (settings.customSound && settings.customSound.type === "youtube") {
