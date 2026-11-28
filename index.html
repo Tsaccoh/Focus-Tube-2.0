@@ -716,9 +716,9 @@ body.mini .card::after {
 /* Captions: YouTube draws them inside the video, so show the whole video above the bottom bar */
 .cc-btn { font: 800 .72rem var(--font-body); letter-spacing: .04em; }
 .cc-btn[aria-pressed="true"] { background: #fff; color: #10172a; }
-body.cc[data-bg="media"]:not(.spotify) #stage { bottom: var(--foot-h, 110px); }
+body.cc[data-bg="media"]:not(.spotify) #stage { bottom: var(--foot-h, 110px); container-type: size; }
 body.cc[data-bg="media"]:not(.spotify) #stage iframe {
-  top: 0; left: 0; transform: none; width: 100%; height: 100%; min-width: 0; min-height: 0;
+  width: max(100cqw, 177.78cqh); height: max(56.25cqw, 100cqh); min-width: 0; min-height: 0;
 }
 
 /* ---------- Full screen: just the timer and the background ---------- */
@@ -1316,7 +1316,7 @@ body.full main { padding-block: 24px; }
 
   // ---------- YouTube ----------
   let player = null, ready = false, isPlaylist = false, wantPlaying = false;
-  let loadTimer = null, loadCount = 0;
+  let loadTimer = null, loadCount = 0, retriedOnce = false, lastLoadUrl = "";
   let apiPromise = null;
 
   function loadApi() {
@@ -1388,19 +1388,26 @@ body.full main { padding-block: 24px; }
     else { vars.loop = 1; vars.playlist = parsed.id; }
 
     clearTimeout(loadTimer);
+    if (url !== lastLoadUrl) { retriedOnce = false; lastLoadUrl = url; }
     const thisLoad = ++loadCount;
     loadTimer = setTimeout(() => {
       if (thisLoad !== loadCount || ready || source !== "youtube") return;
+      // A sample that won't start: quietly move on to the next backup
+      if (sampleQueue.length) { const next = sampleQueue.shift(); $("url").value = next; loadVideo(next); return; }
+      // YouTube is sometimes just slow: try once more before showing a message
+      if (!retriedOnce) { retriedOnce = true; loadVideo(url); return; }
       $("videoTitle").textContent = "Didn’t load";
       notice(parsed.list
         ? "This playlist didn’t load. YouTube only plays <b>public</b> or <b>unlisted</b> playlists on other sites, and not Mixes. Check the playlist’s visibility on YouTube, or try a single video link."
         : "This video didn’t load. It may be private, removed, or blocked from playing on other sites. Try another link.");
-    }, 12000);
+    }, 15000);
     player = new YT.Player("player", {
       videoId: parsed.id || undefined,
       playerVars: vars,
       events: {
         onReady() {
+          clearTimeout(loadTimer);
+          if (/didn’t load/.test($("notice").textContent)) notice("");
           ready = true;
           document.body.classList.remove("no-video");
           player.setVolume(settings.volume);
@@ -1950,6 +1957,7 @@ body.full main { padding-block: 24px; }
         player.setOption("captions", "track", { languageCode: (navigator.language || "en").slice(0, 2) });
       } else player.unloadModule("captions");
     } catch {}
+    setTimeout(syncVideo, 250);   // switching captions can pause YouTube; resume if the timer is running
   }
   $("vidCC").addEventListener("click", () => {
     settings.cc = !settings.cc; saveSettings(); applyCC();
