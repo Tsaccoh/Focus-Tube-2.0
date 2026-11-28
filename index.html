@@ -62,6 +62,27 @@ button { cursor: pointer; }
   transition: background-color .6s ease;
 }
 body.no-video #veil { background: transparent; }
+
+/* ---------- Custom backgrounds (Customize) ---------- */
+#bgLayer, #rain, #bgStage { position: fixed; inset: 0; z-index: 0; display: none; }
+#rain { width: 100%; height: 100%; background: linear-gradient(180deg, #0b131d 0%, #17232f 55%, #2a3a4a 100%); }
+#bgLayer { background-size: cover; background-position: center; }
+#bgStage { overflow: hidden; }
+#bgStage iframe, #bgPlayer {
+  position: absolute; top: 50%; left: 50%;
+  width: 100vw; height: 56.25vw; min-width: 177.78vh; min-height: 100vh;
+  transform: translate(-50%, -50%); pointer-events: none; border: 0;
+}
+body[data-bg="solid"] #bgLayer, body[data-bg="gradient"] #bgLayer, body[data-bg="photo"] #bgLayer { display: block; }
+body[data-bg="rain"] #rain { display: block; }
+body[data-bg="video"] #bgStage { display: block; }
+/* With any custom background, the YouTube link plays as sound only */
+body:not([data-bg="media"]) #stage { opacity: 0; }
+body:not([data-bg="media"]) #veil {
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,0) 0%, rgba(0,0,0,.3) 100%),
+    rgba(var(--mode), var(--dim));
+}
 :root[data-mode="short"] { --sky1: #031417; --sky2: #0a3139; --sky3: #22717a; }
 :root[data-mode="long"]  { --sky1: #0b0820; --sky2: #221a4a; --sky3: #5d4d93; }
 #sky { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -76,7 +97,13 @@ body.no-video #veil { background: transparent; }
   opacity: 0; transition: opacity .8s ease, background-image .8s ease;
 }
 body.spotify.has-art #art { opacity: 1; }
-body.spotify.has-art #veil {
+/* "Clear" cover style: a crisp square cover over a softer blurred fill */
+body[data-cover="clear"] #art { filter: blur(40px) saturate(1.2) brightness(.75); }
+#artCard { position: fixed; inset: 0; z-index: 0; overflow: hidden; display: none; }
+#artCard img { width: 100%; height: 100%; object-fit: cover; display: block; }
+body[data-bg="media"][data-cover="clear"].spotify.has-art #artCard { display: block; }
+body:not([data-bg="media"]) #art, body:not([data-bg="media"]) #artCard { display: none; }
+body[data-bg="media"].spotify.has-art #veil {
   background:
     radial-gradient(ellipse at center, rgba(0,0,0,.05) 0%, rgba(0,0,0,.45) 100%),
     linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.18)),
@@ -105,7 +132,7 @@ header {
   color: var(--ink-soft); margin-left: 1px;
 }
 .brand svg { width: 22px; height: 22px; }
-#urlForm { flex: 1 1 320px; display: flex; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
+#urlForm { flex: 1 1 220px; display: flex; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
 .url-hint { flex: 1 1 100%; order: 3; margin: 0; padding-left: 2px; font-size: .78rem; color: var(--ink-soft); }
 body.mini .url-hint { display: none; }
 #url {
@@ -238,7 +265,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .dlg-foot button.reset.confirm { color: #b3261e; font-weight: 700; }
 
 @media (max-width: 760px) {
-  #defaultVidBtn .btn-text { display: none; }
+  #defaultVidBtn .btn-text, #customizeBtn .btn-text, #tasksBtn .btn-text { display: none; }
 }
 @media (max-width: 560px) {
   #skipBtn { left: auto; right: -50px; }
@@ -251,6 +278,83 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 #spotifyWrap { width: min(480px, 100%); display: grid; gap: 8px; }
 #spotifyEmbed, #spotifyWrap iframe { display: block; width: 100%; border: 0; border-radius: 12px; min-height: 152px; }
 .sp-bar { display: flex; justify-content: center; }
+
+/* ---------- To-do list (side panel) ---------- */
+.badge { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #fff; color: rgb(var(--mode)); font-size: .72rem; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+#tasks {
+  position: fixed; z-index: 6;
+  top: max(96px, calc(env(safe-area-inset-top, 0px) + 96px)); max-height: calc(100vh - 192px);
+  right: max(16px, env(safe-area-inset-right, 0px)); width: min(340px, calc(100vw - 32px));
+  display: flex; flex-direction: column; gap: 10px; padding: 14px;
+  border-radius: 12px; color: var(--ink);
+  background: rgba(10, 14, 26, .62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+@media (max-width: 700px) {
+  #tasks { top: auto; bottom: max(12px, env(safe-area-inset-bottom, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: auto; max-height: 70vh; }
+}
+.tk-head { display: flex; align-items: center; gap: 8px; }
+.tk-head h2 { margin: 0; font-size: 1rem; }
+.tk-head .tk-sum { color: var(--ink-soft); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.tk-head button { margin-left: auto; width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-size: 1.3rem; line-height: 1; }
+.tk-head button:hover { background: var(--glass-strong); }
+#tkForm { display: flex; gap: 6px; align-items: stretch; }
+#tkText { flex: 1; min-width: 0; padding: 9px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.25); color: var(--ink); }
+#tkText::placeholder { color: rgba(255,255,255,.5); }
+.tk-est { display: flex; align-items: center; border-radius: 8px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.2); }
+.tk-est button { width: 26px; height: 100%; border: 0; background: transparent; color: var(--ink); font-size: 1rem; }
+.tk-est output { min-width: 18px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+#tkForm button[type=submit] { border: 0; border-radius: 8px; padding: 0 12px; background: #fff; color: rgb(var(--mode)); font-weight: 700; }
+.tk-help { margin: -2px 0 0; font-size: .74rem; color: var(--ink-soft); line-height: 1.4; }
+#tkList { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; overflow-y: auto; min-height: 0; flex: 1; align-content: start; }
+.tk-item { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 10px; border-radius: 8px; background: rgba(255,255,255,.08); border-left: 3px solid transparent; }
+.tk-item.active { background: rgba(255,255,255,.16); border-left-color: #fff; }
+.tk-item input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: #84c733; cursor: pointer; }
+.tk-title { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); text-align: left; font-size: .9rem; padding: 2px 0; overflow-wrap: anywhere; }
+.tk-item.done .tk-title { text-decoration: line-through; color: var(--ink-soft); }
+.tk-count { font-size: .78rem; font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-del { width: 26px; height: 26px; border: 0; border-radius: 6px; background: transparent; color: var(--ink-soft); font-size: 1.1rem; line-height: 1; flex: none; }
+.tk-del:hover { background: var(--glass-strong); color: var(--ink); }
+.tk-empty { color: var(--ink-soft); font-size: .85rem; text-align: center; padding: 18px 6px; line-height: 1.5; }
+.tk-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .78rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.tk-foot button { white-space: nowrap; border: 0; background: none; color: var(--ink-soft); text-decoration: underline; font-size: .78rem; padding: 4px; }
+.tk-foot button:hover { color: var(--ink); }
+#currentTask { margin-top: 6px; border: 0; background: var(--glass); color: var(--ink); border-radius: 999px; padding: 5px 14px; font-size: .85rem; max-width: min(460px, 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#currentTask:hover { background: var(--glass-strong); }
+body.mini #currentTask { display: none; }
+
+/* ---------- Customize dialog ---------- */
+#customize .dlg-body { display: grid; gap: 4px; }
+.bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.bg-opt { position: relative; display: grid; gap: 6px; font-size: .78rem; font-weight: 600; text-align: center; cursor: pointer; color: var(--panel-ink); }
+.bg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.bg-sw {
+  height: 56px; border-radius: 8px; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+  display: grid; place-items: center; color: #fff; background: #1e3e76;
+}
+.bg-sw svg { width: 22px; height: 22px; }
+.bg-opt input:checked + .bg-sw { border-color: #222; box-shadow: 0 0 0 2px #fff inset; }
+.bg-opt input:focus-visible + .bg-sw { outline: 2px solid #222; outline-offset: 2px; }
+.sw-media { background: linear-gradient(135deg, #a3001d, #3a0d18); }
+.sw-stars { background: radial-gradient(1.2px 1.2px at 20% 30%, #fff 99%, transparent), radial-gradient(1px 1px at 70% 20%, #fff 99%, transparent), radial-gradient(1.5px 1.5px at 55% 60%, #fff 99%, transparent), radial-gradient(1px 1px at 30% 75%, #fff 99%, transparent), radial-gradient(1px 1px at 85% 70%, #fff 99%, transparent), linear-gradient(180deg, #050c1f, #2b5f92); }
+.sw-rain { background: repeating-linear-gradient(100deg, rgba(255,255,255,.22) 0 1px, transparent 1px 9px), linear-gradient(180deg, #0b131d, #2a3a4a); }
+.sw-solid { background: var(--sw-c1, #1e3e76); }
+.sw-gradient { background: linear-gradient(150deg, var(--sw-c1, #1e3e76), var(--sw-c2, #7a3e8f)); }
+.sw-photo { background: linear-gradient(135deg, #6b7a8f, #2f3a48); }
+.sw-video { background: linear-gradient(135deg, #e08a4f, #7c3d6b); }
+.bg-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: .88rem; }
+.bg-extra input[type=color] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--panel-line); border-radius: 6px; background: none; cursor: pointer; }
+.bg-extra input[type=url] { flex: 1 1 200px; min-width: 0; padding: 8px 10px; border-radius: 6px; border: 0; background: #efebeb; color: var(--panel-ink); }
+.chipbtn { border: 1px solid var(--panel-line); background: #fff; color: var(--panel-ink); border-radius: 999px; padding: 6px 12px; font-size: .82rem; font-weight: 600; }
+.chipbtn[aria-pressed="true"] { background: #222; color: #fff; border-color: #222; }
+.smallbtn { border: 0; border-radius: 6px; padding: 8px 14px; background: #222; color: #fff; font-weight: 600; font-size: .85rem; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 8px; background: #efebeb; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg span { display: block; padding: 6px 12px; border-radius: 6px; font-size: .82rem; font-weight: 600; cursor: pointer; color: var(--panel-soft); }
+.seg input:checked + span { background: #fff; color: var(--panel-ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.seg input:focus-visible + span { outline: 2px solid #222; }
+#customize .hint { margin: 0; }
 .sp-bar button {
   border: 0; border-radius: 999px; padding: 6px 14px;
   background: var(--glass-strong); color: var(--ink); font-size: .82rem; font-weight: 600;
@@ -390,8 +494,12 @@ body.mini .card::after {
 </div>
 
 <canvas id="sky" aria-hidden="true"></canvas>
+<div id="bgLayer" aria-hidden="true"></div>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div id="bgStage" aria-hidden="true"><div id="bgPlayer"></div></div>
 <div id="stage"><div id="player"></div></div>
 <div id="art" aria-hidden="true"></div>
+<div id="artCard" aria-hidden="true"><img id="artImg" alt=""></div>
 <div id="veil"></div>
 
 <div class="shell">
@@ -405,9 +513,17 @@ body.mini .card::after {
       <button class="btn-ghost" type="submit">Load</button>
       <p class="url-hint" id="urlHint">Insert a YouTube or Spotify playlist/song link, then press Load.</p>
     </form>
-    <button class="btn-ghost" id="defaultVidBtn" type="button" aria-label="Go back to the default video" title="Go back to the default video">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-      <span class="btn-text">Default video</span>
+    <button class="btn-ghost" id="defaultVidBtn" type="button" aria-label="Stop the video or music and show the starry sky" title="Stop the video or music and show the starry sky">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.6L19.5 9l-5.7 1.5L12 16l-1.8-5.5L4.5 9l5.7-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+      <span class="btn-text">Starry sky</span>
+    </button>
+    <button class="btn-ghost" id="tasksBtn" type="button" aria-label="To-do list" title="To-do list (T)" aria-expanded="false" aria-controls="tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>
+      <span class="btn-text">To-do</span><span class="badge" id="tasksBadge" hidden>0</span>
+    </button>
+    <button class="btn-ghost" id="customizeBtn" type="button" aria-label="Customize background" title="Customize background">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
+      <span class="btn-text">Customize</span>
     </button>
     <button class="btn-ghost" id="settingsBtn" type="button" aria-label="Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -444,6 +560,7 @@ body.mini .card::after {
     <div class="status">
       <div id="round">#1</div>
       <div id="message">Time to focus!</div>
+      <button id="currentTask" type="button" title="Open your to-do list" hidden></button>
       <div class="break-note" id="breakNote" hidden>
         <span>The video pauses during breaks.</span>
         <button id="breakKeep" type="button">Keep it playing</button>
@@ -491,6 +608,72 @@ body.mini .card::after {
   </footer>
 </div>
 
+<aside id="tasks" aria-label="To-do list" hidden>
+  <div class="tk-head"><h2>To-do</h2><span class="tk-sum" id="tkSum"></span><button id="tkClose" type="button" aria-label="Close to-do list">×</button></div>
+  <form id="tkForm" autocomplete="off">
+    <input id="tkText" type="text" maxlength="120" placeholder="What are you working on?" aria-label="New task">
+    <div class="tk-est" title="How many Pomodoros you think it will take">
+      <button type="button" id="tkMinus" aria-label="Fewer Pomodoros">−</button>
+      <output id="tkEst" aria-label="Estimated Pomodoros">1</output>
+      <button type="button" id="tkPlus" aria-label="More Pomodoros">+</button>
+    </div>
+    <button type="submit">Add</button>
+  </form>
+  <p class="tk-help">The number is how many Pomodoros you think a task will take. Click a task to work on it, and tick it off when it's done.</p>
+  <ul id="tkList"></ul>
+  <div class="tk-foot"><span id="tkProgress"></span><button id="tkClear" type="button">Clear finished</button></div>
+</aside>
+
+<dialog id="customize">
+  <form method="dialog">
+    <div class="dlg-head"><h2>Customize background</h2><button value="close" aria-label="Close">×</button></div>
+    <div class="dlg-body">
+      <div class="group">
+        <h3>Background</h3>
+        <div class="bg-grid" role="radiogroup" aria-label="Background">
+          <label class="bg-opt"><input type="radio" name="bg" value="media"><span class="bg-sw sw-media"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>Video / cover art</label>
+          <label class="bg-opt"><input type="radio" name="bg" value="stars"><span class="bg-sw sw-stars"></span>Starry night</label>
+          <label class="bg-opt"><input type="radio" name="bg" value="rain"><span class="bg-sw sw-rain"></span>Rain</label>
+          <label class="bg-opt"><input type="radio" name="bg" value="solid"><span class="bg-sw sw-solid"></span>Solid colour</label>
+          <label class="bg-opt"><input type="radio" name="bg" value="gradient"><span class="bg-sw sw-gradient"></span>Gradient</label>
+          <label class="bg-opt"><input type="radio" name="bg" value="photo"><span class="bg-sw sw-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Your photo</label>
+          <label class="bg-opt"><input type="radio" name="bg" value="video"><span class="bg-sw sw-video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg></span>Calming video</label>
+        </div>
+        <div class="bg-extra" data-for="solid" hidden><label for="bgColor">Colour</label><input id="bgColor" type="color"></div>
+        <div class="bg-extra" data-for="gradient" hidden><label for="bgColor1">From</label><input id="bgColor1" type="color"><label for="bgColor2">to</label><input id="bgColor2" type="color"></div>
+        <div class="bg-extra" data-for="photo" hidden>
+          <input id="bgPhoto" type="file" accept="image/*" aria-label="Choose a photo">
+          <p class="hint" id="photoNote">Pick a photo from your device. It stays on this device only.</p>
+        </div>
+        <div class="bg-extra" data-for="video" hidden>
+          <div id="presetRow" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          <input id="bgVideoUrl" type="url" placeholder="Or paste any YouTube link" aria-label="Background video link">
+          <button class="smallbtn" id="bgVideoUse" type="button">Use</button>
+        </div>
+        <p class="hint" id="audioNote" hidden>Your YouTube link keeps playing behind this background as sound only. Spotify plays as normal.</p>
+      </div>
+      <div class="group">
+        <h3>Spotify cover art</h3>
+        <div class="row">Show
+          <span class="seg" role="radiogroup" aria-label="Which cover to show">
+            <label><input type="radio" name="coverMode" value="song"><span>Current song</span></label>
+            <label><input type="radio" name="coverMode" value="playlist"><span>Playlist</span></label>
+          </span>
+        </div>
+        <div class="row">Style
+          <span class="seg" role="radiogroup" aria-label="Cover style">
+            <label><input type="radio" name="coverStyle" value="clear"><span>Clear</span></label>
+            <label><input type="radio" name="coverStyle" value="blur"><span>Blurred</span></label>
+          </span>
+        </div>
+        <p class="hint" id="songNote" hidden>Spotify hasn’t said which song is playing yet, so the playlist cover is showing. It switches to the song’s cover as soon as Spotify shares it.</p>
+        <p class="hint">Used when the background is set to Video / cover art.</p>
+      </div>
+    </div>
+    <div class="dlg-foot"><span></span><button value="ok">Done</button></div>
+  </form>
+</dialog>
+
 <dialog id="settings">
   <form method="dialog">
     <div class="dlg-head"><h2>Settings</h2><button value="close" aria-label="Close">×</button></div>
@@ -525,7 +708,7 @@ body.mini .card::after {
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const DEFAULT_URL = "https://www.youtube.com/watch?v=IrqS9JMQzRA";
+  const DEFAULT_URL = ""; // start on the starry sky; people add their own video or music
 
   // ---------- Storage (best effort) ----------
   const store = {
@@ -537,7 +720,10 @@ body.mini .card::after {
     focus: 25, short: 5, long: 15, interval: 4,
     autoBreak: false, autoFocus: false,
     focusOnly: true, alarm: true, alarmVol: 60,
-    volume: 40, muted: false, dim: 0, spList: false
+    volume: 40, muted: false, dim: 0, spList: false,
+    bg: "media", bgColor: "#1e3e76", bgColor1: "#1e3e76", bgColor2: "#7a3e8f",
+    bgVideo: "https://www.youtube.com/watch?v=aSk-D86aOtc",
+    coverMode: "song", coverStyle: "clear"
   }, store.get("settings", {}));
   const saveSettings = () => store.set("settings", settings);
 
@@ -603,6 +789,7 @@ body.mini .card::after {
     if (natural) ring();
     if (state.mode === "focus") {
       state.doneFocus++;
+      if (natural) creditTask();
       const next = state.doneFocus % settings.interval === 0 ? "long" : "short";
       setMode(next, settings.autoBreak);
     } else {
@@ -618,10 +805,11 @@ body.mini .card::after {
     setMode(t.dataset.mode);
   }));
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, dialog, textarea")) return;
+    if (e.target.closest("input, dialog, textarea, #tasks")) return;
     if (e.code === "Space") { e.preventDefault(); state.running ? stop() : start(); }
     if (e.code === "KeyM" && !e.metaKey && !e.ctrlKey && !e.altKey) setMini(!settings.mini);
     if (e.code === "KeyB" && !e.metaKey && !e.ctrlKey && !e.altKey) setBreakVideo(settings.focusOnly);
+    if (e.code === "KeyT" && !e.metaKey && !e.ctrlKey && !e.altKey) toggleTasks();
   });
 
   // ---------- Video on breaks ----------
@@ -827,27 +1015,48 @@ body.mini .card::after {
   }
 
   // Cover art comes from Spotify's public oEmbed endpoint (album/playlist/song artwork).
-  let artUri = null;
-  async function setArt(uri) {
-    if (!uri || uri === artUri) return;
-    artUri = uri;
+  let playlistArt = null, songArt = null, songUri = null, artReq = 0;
+  const bigger = (u) => u
+    .replace("ab67616d00001e02", "ab67616d0000b273")   // album/song art 300px -> 640px
+    .replace("ab67706c0000da84", "ab67706c0000bebb")   // playlist art 300px -> 640px
+    .replace("mosaic.scdn.co/300/", "mosaic.scdn.co/640/");
+  function loadImg(url) {
+    return new Promise((res) => { const i = new Image(); i.onload = () => res(url); i.onerror = () => res(null); i.src = url; });
+  }
+  async function artFor(uri) {
     const [, type, id] = uri.split(":");
     try {
       const r = await fetch("https://open.spotify.com/oembed?url=" + encodeURIComponent(`https://open.spotify.com/${type}/${id}`));
       const j = await r.json();
-      if (!j.thumbnail_url || artUri !== uri || source !== "spotify") return;
-      const img = new Image();
-      img.onload = () => {
-        if (artUri !== uri) return;
-        $("art").style.backgroundImage = `url("${j.thumbnail_url}")`;
-        document.body.classList.add("has-art");
-      };
-      img.src = j.thumbnail_url;
-    } catch { /* no artwork: keep the plain session colour */ }
+      if (!j.thumbnail_url) return null;
+      return (await loadImg(bigger(j.thumbnail_url))) || (await loadImg(j.thumbnail_url));
+    } catch { return null; }
+  }
+  function applyArt() {
+    const url = (settings.coverMode === "song" && songArt) || playlistArt || songArt;
+    $("songNote").hidden = !(source === "spotify" && settings.coverMode === "song" && !songArt && playlistArt);
+    if (!url || source !== "spotify") return;
+    $("art").style.backgroundImage = `url("${url}")`;
+    $("artImg").src = url;
+    document.body.classList.add("has-art");
+  }
+  async function setPlaylistArt(uri) {
+    const req = ++artReq;
+    const url = await artFor(uri);
+    if (req !== artReq || source !== "spotify") return;
+    playlistArt = url; applyArt();
+  }
+  async function setSongArt(uri) {
+    if (!uri || uri === songUri) return;
+    songUri = uri;
+    const url = await artFor(uri);
+    if (songUri !== uri || source !== "spotify") return;
+    if (url) { songArt = url; applyArt(); }
   }
 
   function teardownSpotify() {
-    artUri = null;
+    playlistArt = null; songArt = null; songUri = null; artReq++;
+    $("artImg").removeAttribute("src");
     document.body.classList.remove("has-art");
     $("art").style.backgroundImage = "";
     if (spController) { try { spController.destroy(); } catch {} }
@@ -884,7 +1093,7 @@ body.mini .card::after {
     catch { notice("Couldn’t reach Spotify. Check your internet connection and try again."); $("videoTitle").textContent = "Nothing loaded"; return; }
     if (source !== "spotify") return; // another link was loaded meanwhile
 
-    setArt(sp.uri);
+    setPlaylistArt(sp.uri);
     IFrameAPI.createController($("spotifyEmbed"), { uri: sp.uri, width: "100%", height: spHeight() }, (controller) => {
       spController = controller;
       controller.addListener("ready", () => {
@@ -895,8 +1104,8 @@ body.mini .card::after {
       });
       controller.addListener("playback_update", (e) => {
         // When the current song is reported, show that song's artwork.
-        const now = e.data.playingURI || (e.data.track && e.data.track.uri);
-        if (now && /^spotify:track:/.test(now)) setArt(now);
+        const now = e.data.playingURI || (e.data.track && e.data.track.uri) || e.data.uri;
+        if (now && /^spotify:(track|episode):/.test(now)) setSongArt(now);
         spPaused = !!e.data.isPaused;
         if (typeof e.data.duration === "number" && e.data.duration > 0) spDur = e.data.duration;
         if (e.data.position > 0) spStarted = true;
@@ -1038,7 +1247,20 @@ body.mini .card::after {
   });
 
   $("urlForm").addEventListener("submit", (e) => { e.preventDefault(); loadVideo($("url").value); $("url").blur(); });
-  $("defaultVidBtn").addEventListener("click", () => { $("url").value = DEFAULT_URL; loadVideo(DEFAULT_URL); });
+  // Stop whatever is playing and go back to the plain starry sky.
+  function clearMedia() {
+    teardownSpotify();
+    if (player) { try { player.destroy(); } catch {} player = null; }
+    ready = false; isPlaylist = false;
+    $("stage").replaceChildren(Object.assign(document.createElement("div"), { id: "player" }));
+    document.body.classList.add("no-video");
+    ["vidPlay", "vidMute", "vidNext", "vidRestart"].forEach(id => $(id).disabled = true);
+    $("vidNext").hidden = true; $("upNext").hidden = true; $("seekRow").hidden = true;
+    $("videoTitle").textContent = "No video or music";
+    $("url").value = ""; store.set("url", "");
+    notice(""); updateBreakUI();
+  }
+  $("defaultVidBtn").addEventListener("click", clearMedia);
 
   // ---------- Settings dialog ----------
   const fields = { sFocus: "focus", sShort: "short", sLong: "long", sInterval: "interval", sAlarmVol: "alarmVol" };
@@ -1059,7 +1281,7 @@ body.mini .card::after {
       return;
     }
     resetting = true;
-    try { localStorage.removeItem("fta:settings"); localStorage.removeItem("fta:url"); } catch {}
+    try { localStorage.removeItem("fta:settings"); localStorage.removeItem("fta:url"); localStorage.removeItem("fta:photo"); localStorage.removeItem("fta:tasks"); localStorage.removeItem("fta:activeTask"); localStorage.removeItem("fta:tasksOpen"); } catch {}
     location.reload();
   });
   let resetting = false;
@@ -1174,10 +1396,252 @@ body.mini .card::after {
     window.addEventListener("resize", () => { build(); frame(performance.now()); });
     if (!still) requestAnimationFrame(loop);
   }
-  starSky($("sky"), () => document.body.classList.contains("no-video") && !document.body.classList.contains("has-art"));
+  starSky($("sky"), () => settings.bg === "stars" ||
+    (settings.bg === "media" && document.body.classList.contains("no-video") && !document.body.classList.contains("has-art")));
+
+  // ---------- Rain background ----------
+  (function rainSky(canvas) {
+    const ctx = canvas.getContext("2d");
+    const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let w = 0, h = 0, dpr = 1, drops = [], ripples = [];
+    function size() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      const n = Math.round(w * h / 4200);
+      drops = Array.from({ length: n }, () => newDrop(true));
+    }
+    function newDrop(anywhere) {
+      const z = Math.random(); // depth: far drops are fainter, slower and shorter
+      return { x: Math.random() * (w + 200) - 100, y: anywhere ? Math.random() * h : -40 - Math.random() * h * .3,
+               len: 10 + z * 22, speed: 7 + z * 13, a: .12 + z * .35, wdt: .6 + z * .9 };
+    }
+    function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = "round";
+      for (const d of drops) {
+        ctx.strokeStyle = `rgba(200,220,240,${d.a})`; ctx.lineWidth = d.wdt;
+        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.len * .18, d.y + d.len); ctx.stroke();
+      }
+      for (const r of ripples) {
+        ctx.strokeStyle = `rgba(200,220,240,${r.a})`; ctx.lineWidth = .8;
+        ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r, r.r * .3, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    function step() {
+      for (let i = 0; i < drops.length; i++) {
+        const d = drops[i];
+        d.y += d.speed; d.x -= d.speed * .18;
+        if (d.y > h - 4 - Math.random() * 40) {
+          if (d.a > .3 && ripples.length < 40) ripples.push({ x: d.x, y: d.y + d.len * .6, r: 1, a: .35 });
+          drops[i] = newDrop(false);
+        }
+      }
+      for (const r of ripples) { r.r += .6; r.a -= .02; }
+      ripples = ripples.filter(r => r.a > 0);
+    }
+    let last = 0;
+    function loop(now) {
+      requestAnimationFrame(loop);
+      if (document.hidden || settings.bg !== "rain" || now - last < 33) return;
+      if (canvas.clientWidth !== w || canvas.clientHeight !== h) size();
+      last = now; step(); draw();
+    }
+    size(); draw();
+    window.addEventListener("resize", () => { size(); draw(); });
+    if (!still) requestAnimationFrame(loop);
+  })($("rain"));
+
+  // ---------- Customize: backgrounds ----------
+  const BG_VIDEOS = [
+    { name: "Sunset", url: "https://www.youtube.com/watch?v=aSk-D86aOtc" },
+    { name: "Rain", url: "https://www.youtube.com/watch?v=YNuP7Fu7DXk" },
+    { name: "Puppies", url: "https://www.youtube.com/watch?v=68ak7F1CSoc" },
+    { name: "Cats", url: "https://www.youtube.com/watch?v=iKAewWqera8" }
+  ];
+  let bgPlayer = null, bgPlayerUrl = null;
+  let photoData = store.get("photo", null);
+
+  async function setBgVideo(url) {
+    const parsed = parseYouTube(url);
+    if (!parsed || !parsed.id) { notice("That background video link doesn’t look right. Pick a preset or paste a YouTube video link."); return; }
+    if (bgPlayer && bgPlayerUrl === url) { try { bgPlayer.playVideo(); } catch {} return; }
+    try { await loadApi(); } catch { notice("Couldn’t reach YouTube for the background video."); return; }
+    if (bgPlayer) { try { bgPlayer.destroy(); } catch {} bgPlayer = null; }
+    $("bgStage").replaceChildren(Object.assign(document.createElement("div"), { id: "bgPlayer" }));
+    bgPlayerUrl = url;
+    bgPlayer = new YT.Player("bgPlayer", {
+      videoId: parsed.id,
+      playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, loop: 1, playlist: parsed.id, origin: location.origin },
+      events: {
+        onReady(e) { e.target.mute(); e.target.playVideo(); },
+        onError() { notice("That background video can’t play on other sites. Pick a different one in Customize."); }
+      }
+    });
+  }
+  function stopBgVideo() { if (bgPlayer) { try { bgPlayer.pauseVideo(); } catch {} } }
+
+  function applyBg() {
+    const b = settings.bg;
+    document.body.dataset.bg = b;
+    document.body.dataset.cover = settings.coverStyle;
+    const layer = $("bgLayer");
+    if (b === "solid") layer.style.background = settings.bgColor;
+    else if (b === "gradient") layer.style.background = `linear-gradient(160deg, ${settings.bgColor1}, ${settings.bgColor2})`;
+    else if (b === "photo") layer.style.background = photoData ? `center / cover no-repeat url("${photoData}")` : "#1e3e76";
+    if (b === "video") setBgVideo(settings.bgVideo); else stopBgVideo();
+    // Customize panel state
+    document.querySelectorAll('#customize input[name="bg"]').forEach(r => r.checked = r.value === b);
+    document.querySelectorAll('#customize input[name="coverMode"]').forEach(r => r.checked = r.value === settings.coverMode);
+    document.querySelectorAll('#customize input[name="coverStyle"]').forEach(r => r.checked = r.value === settings.coverStyle);
+    document.querySelectorAll("#customize .bg-extra").forEach(el => el.hidden = el.dataset.for !== b);
+    $("audioNote").hidden = b === "media";
+    $("bgColor").value = settings.bgColor; $("bgColor1").value = settings.bgColor1; $("bgColor2").value = settings.bgColor2;
+    const sw = document.querySelector("#customize .bg-grid");
+    sw.style.setProperty("--sw-c1", b === "gradient" ? settings.bgColor1 : settings.bgColor);
+    sw.style.setProperty("--sw-c2", settings.bgColor2);
+    document.querySelector(".sw-gradient").style.setProperty("--sw-c1", settings.bgColor1);
+    document.querySelector(".sw-solid").style.setProperty("--sw-c1", settings.bgColor);
+    if (photoData) document.querySelector(".sw-photo").style.background = `center / cover url("${photoData}")`;
+    $("photoNote").textContent = photoData ? "Showing your photo. Choose another to replace it. It stays on this device only." : "Pick a photo from your device. It stays on this device only.";
+    document.querySelectorAll("#presetRow .chipbtn").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.url === settings.bgVideo)));
+    applyArt();
+  }
+  function setBg(patch) { Object.assign(settings, patch); saveSettings(); applyBg(); }
+
+  BG_VIDEOS.forEach(v => {
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "chipbtn"; c.textContent = v.name; c.dataset.url = v.url;
+    c.addEventListener("click", () => setBg({ bg: "video", bgVideo: v.url }));
+    $("presetRow").appendChild(c);
+  });
+  $("bgVideoUse").addEventListener("click", () => {
+    const u = $("bgVideoUrl").value.trim();
+    if (parseYouTube(u)) setBg({ bg: "video", bgVideo: u }); else notice("Paste a YouTube video link to use as the background.");
+  });
+  document.querySelectorAll('#customize input[name="bg"]').forEach(r => r.addEventListener("change", () => setBg({ bg: r.value })));
+  document.querySelectorAll('#customize input[name="coverMode"]').forEach(r => r.addEventListener("change", () => setBg({ coverMode: r.value })));
+  document.querySelectorAll('#customize input[name="coverStyle"]').forEach(r => r.addEventListener("change", () => setBg({ coverStyle: r.value })));
+  $("bgColor").addEventListener("input", (e) => setBg({ bg: "solid", bgColor: e.target.value }));
+  $("bgColor1").addEventListener("input", (e) => setBg({ bg: "gradient", bgColor1: e.target.value }));
+  $("bgColor2").addEventListener("input", (e) => setBg({ bg: "gradient", bgColor2: e.target.value }));
+  $("bgPhoto").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        // Shrink big photos so they load fast and fit in the browser's storage
+        const scale = Math.min(1, 1920 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        photoData = c.toDataURL("image/jpeg", .85);
+        try { localStorage.setItem("fta:photo", JSON.stringify(photoData)); }
+        catch { notice("Your photo is too big to remember, so it will only show until you reload the page."); }
+        setBg({ bg: "photo" });
+      };
+      img.onerror = () => notice("That file couldn’t be opened as a photo. Try a JPG or PNG.");
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  $("customizeBtn").addEventListener("click", () => { applyBg(); $("customize").showModal(); });
+
+  // ---------- To-do list ----------
+  // Each task: { id, text, est (Pomodoros planned), done (Pomodoros finished), checked }
+  let tasks = store.get("tasks", []);
+  let activeId = store.get("activeTask", null);
+  let newEst = 1;
+  const saveTasks = () => { store.set("tasks", tasks); store.set("activeTask", activeId); };
+
+  function renderTasks() {
+    const list = $("tkList");
+    list.replaceChildren();
+    if (!tasks.length) {
+      const li = document.createElement("li");
+      li.className = "tk-empty";
+      li.textContent = "No tasks yet. Add one above, like \"Read chapter 4\" with 2 Pomodoros.";
+      list.appendChild(li);
+    }
+    for (const t of tasks) {
+      const li = document.createElement("li");
+      li.className = "tk-item" + (t.id === activeId ? " active" : "") + (t.checked ? " done" : "");
+      const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: t.checked });
+      box.setAttribute("aria-label", "Mark \"" + t.text + "\" as done");
+      box.addEventListener("change", () => {
+        t.checked = box.checked;
+        if (t.checked && activeId === t.id) activeId = (tasks.find(x => !x.checked) || {}).id || null;
+        saveTasks(); renderTasks();
+      });
+      const title = Object.assign(document.createElement("button"), { type: "button", className: "tk-title", textContent: t.text });
+      title.title = t.id === activeId ? "You're working on this" : "Work on this task";
+      title.addEventListener("click", () => { activeId = t.id; saveTasks(); renderTasks(); });
+      const count = Object.assign(document.createElement("span"), { className: "tk-count", textContent: `${t.done}/${t.est}` });
+      count.title = `${t.done} of ${t.est} Pomodoros done`;
+      const del = Object.assign(document.createElement("button"), { type: "button", className: "tk-del", textContent: "×" });
+      del.setAttribute("aria-label", "Delete \"" + t.text + "\"");
+      del.addEventListener("click", () => {
+        tasks = tasks.filter(x => x.id !== t.id);
+        if (activeId === t.id) activeId = null;
+        saveTasks(); renderTasks();
+      });
+      li.append(box, title, count, del);
+      list.appendChild(li);
+    }
+    const open = tasks.filter(t => !t.checked);
+    const estLeft = open.reduce((n, t) => n + Math.max(0, t.est - t.done), 0);
+    const doneTotal = tasks.reduce((n, t) => n + t.done, 0), estTotal = tasks.reduce((n, t) => n + t.est, 0);
+    $("tkSum").textContent = tasks.length ? `${tasks.length - open.length} of ${tasks.length} done` : "";
+    if (estLeft) {
+      const mins = estLeft * settings.focus + Math.max(0, estLeft - 1) * settings.short;
+      const end = new Date(Date.now() + mins * 60000);
+      $("tkProgress").textContent = `Pomodoros ${doneTotal}/${estTotal} · finish about ${end.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+    } else $("tkProgress").textContent = tasks.length ? `Pomodoros ${doneTotal}/${estTotal}` : "";
+    $("tkClear").hidden = !tasks.some(t => t.checked);
+    $("tasksBadge").hidden = !open.length;
+    $("tasksBadge").textContent = open.length;
+    const active = tasks.find(t => t.id === activeId && !t.checked);
+    $("currentTask").hidden = !active;
+    if (active) $("currentTask").textContent = `Working on: ${active.text} (${active.done}/${active.est})`;
+  }
+  function creditTask() {
+    const t = tasks.find(x => x.id === activeId && !x.checked);
+    if (!t) return;
+    t.done++; saveTasks(); renderTasks();
+  }
+  function toggleTasks(force) {
+    const open = typeof force === "boolean" ? force : $("tasks").hidden;
+    $("tasks").hidden = !open;
+    $("tasksBtn").setAttribute("aria-expanded", String(open));
+    store.set("tasksOpen", open);
+    if (open && !tasks.length) setTimeout(() => $("tkText").focus(), 0);
+  }
+  const showEst = () => { $("tkEst").textContent = newEst; };
+  $("tkMinus").addEventListener("click", () => { newEst = Math.max(1, newEst - 1); showEst(); });
+  $("tkPlus").addEventListener("click", () => { newEst = Math.min(12, newEst + 1); showEst(); });
+  $("tkForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = $("tkText").value.trim();
+    if (!text) { $("tkText").focus(); return; }
+    const t = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, est: newEst, done: 0, checked: false };
+    tasks.push(t);
+    if (!tasks.some(x => x.id === activeId && !x.checked)) activeId = t.id; // first open task becomes the current one
+    $("tkText").value = ""; newEst = 1; showEst();
+    saveTasks(); renderTasks(); $("tkText").focus();
+  });
+  $("tkClear").addEventListener("click", () => { tasks = tasks.filter(t => !t.checked); saveTasks(); renderTasks(); });
+  $("tasksBtn").addEventListener("click", () => toggleTasks());
+  $("tkClose").addEventListener("click", () => toggleTasks(false));
+  $("currentTask").addEventListener("click", () => toggleTasks(true));
+  renderTasks();
+  toggleTasks(!!store.get("tasksOpen", false));
+  applyBg();
   starSky($("splashSky"), () => !!document.getElementById("splash"));
 
-  // ---------- Loading intro: show for at least 1.8s, then fade out ----------
+  // ---------- Loading intro: show for at least 2.3s, then fade out ----------
   (function () {
     const splash = $("splash"), shownAt = Date.now();
     let gone = false;
@@ -1186,15 +1650,15 @@ body.mini .card::after {
       splash.classList.add("out");
       setTimeout(() => splash.remove(), 600);
     };
-    const whenLoaded = () => setTimeout(hide, Math.max(0, 1800 - (Date.now() - shownAt)));
+    const whenLoaded = () => setTimeout(hide, Math.max(0, 2300 - (Date.now() - shownAt)));
     if (document.readyState === "complete") whenLoaded(); else window.addEventListener("load", whenLoaded);
-    setTimeout(hide, 4000);            // never block the page for long
+    setTimeout(hide, 4500);            // never block the page for long
     splash.addEventListener("click", hide); // click to skip
   })();
 
   const startUrl = store.get("url", DEFAULT_URL);
   $("url").value = startUrl;
-  loadVideo(startUrl);
+  if (startUrl) loadVideo(startUrl); else $("videoTitle").textContent = "No video or music";
 })();
 </script>
 </body>
