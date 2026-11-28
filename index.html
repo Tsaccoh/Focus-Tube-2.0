@@ -6,6 +6,9 @@
 <title>Focus Tube</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2226%22%20fill%3D%22%2313284d%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2042%20V26%20Q18%2018%2026%2018%20H42%20M78%2018%20H94%20Q102%2018%20102%2026%20V42%20M102%2078%20V94%20Q102%20102%2094%20102%20H78%20M42%20102%20H26%20Q18%20102%2018%2094%20V78%22/%3E%3Cpath%20d%3D%22M50%2042%20L80%2060%20L50%2078%20Z%22%20fill%3D%22%23fff%22%20stroke-width%3D%226%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://www.google.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Caveat:wght@500;600&display=swap">
 <style>
@@ -207,7 +210,8 @@ main { display: flex; flex-direction: column; align-items: center; justify-conte
 #bar { height: 100%; width: 0; background: #fff; transition: width .3s linear; }
 
 .status { text-align: center; }
-#round { color: var(--ink-soft); font-size: .95rem; font-variant-numeric: tabular-nums; }
+#round { position: absolute; right: 14px; bottom: 10px; color: var(--ink); opacity: .45; font-size: .74rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+body.mini #round { display: none; }
 #message { font-size: 1.15rem; font-weight: 600; margin-top: 2px; }
 
 /* ---------- Video bar ---------- */
@@ -229,7 +233,7 @@ footer {
 .icon-btn:hover { background: rgba(255,255,255,.3); }
 .icon-btn svg { width: 16px; height: 16px; }
 .icon-btn:disabled { opacity: .4; cursor: default; }
-#videoTitle { flex: 1 1 160px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-soft); }
+#videoTitle { flex: 1 1 0; min-width: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-soft); }
 .slider { display: flex; align-items: center; gap: 6px; color: var(--ink-soft); }
 .slider input { width: 90px; accent-color: #fff; }
 
@@ -349,7 +353,7 @@ body.mini #layerTip { display: none; }
 @media (max-width: 760px) {
   /* Phone: icons sit beside the logo, link box goes underneath */
   .brand { order: 1; }
-  .tools { order: 2; margin-left: auto; align-self: center; }
+  .tools-col { order: 2; margin-left: auto; align-self: center; }
   #urlForm { order: 3; flex-basis: 100%; }
   .tool-btn { width: 36px; height: 36px; }
   .hint-long { display: none; }
@@ -590,8 +594,11 @@ body.mini .card::after {
 .tr-body { flex: 1; min-height: 0; overflow-y: auto; font-size: .98rem; line-height: 1.55; }
 .tr-body p { margin: 0 0 8px; }
 .tr-body ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.tr-body ul + p { margin-top: 8px; }
 .tr-body b { color: #10172a; }
 .tr-note { font-size: .86rem; color: #5b6478; }
+.tr-extras { margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: #f3f5f9; font-size: .86rem; line-height: 1.45; }
+.tr-extras ul { margin: 4px 0 0; }
 .tr-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
 .tr-nav > :first-child { justify-self: start; } .tr-nav > :last-child { justify-self: end; }
 .tr-back, .tr-next { border: 0; border-radius: 10px; padding: 10px 16px; font: 600 .92rem var(--font-body, "Inter", system-ui, sans-serif); cursor: pointer; }
@@ -608,6 +615,7 @@ body.mini .card::after {
 @keyframes tr-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tr-anim { animation: none; } }
 @media (max-height: 640px) { .tr-guide { height: 130px; } .tr-body { font-size: .92rem; } }
+@media (max-width: 420px) { .tr-guide { height: 120px; } .tr-body { font-size: .93rem; line-height: 1.5; } .tr-extras { font-size: .8rem; padding: 8px 10px; } }
 
 /* Mini mock-ups inside the picture area */
 .m-row { display: flex; align-items: center; gap: 8px; }
@@ -669,6 +677,139 @@ body.mini .card::after {
   #videoTitle:empty { display: none; }
   .chip { padding: 5px 10px; font-size: .76rem; }
 }
+
+/* ---------- Moods ---------- */
+.mood-pop {
+  position: fixed; z-index: 20; width: min(340px, calc(100vw - 24px));
+  display: grid; gap: 10px; padding: 14px; border-radius: 14px;
+  background: #fff; color: var(--panel-ink); box-shadow: 0 18px 50px rgba(0,0,0,.4);
+  animation: mp-in .16s ease-out;
+}
+.mood-pop::before { content: ""; position: absolute; top: -7px; right: var(--arrow, 18px); border: 7px solid transparent; border-top: 0; border-bottom-color: #fff; }
+@keyframes mp-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .mood-pop { animation: none; } }
+.mp-head b { display: block; font-size: 1rem; }
+.mp-head span { font-size: .78rem; color: var(--panel-soft); }
+.mp-now { margin: 0; font-size: .78rem; color: var(--panel-soft); padding: 7px 9px; border-radius: 8px; background: #f3f4f7; }
+.mp-save { display: flex; gap: 6px; }
+.mp-save input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid #dde1e8; background: #fff; color: var(--panel-ink); font-size: .86rem; }
+.mp-save button { border: 0; border-radius: 8px; padding: 0 14px; background: #13284d; color: #fff; font-weight: 700; font-size: .86rem; }
+.mp-save button:hover { background: #1c3a6e; }
+.mood-pop :focus-visible { outline: 2px solid #13284d; outline-offset: 2px; }
+.mood-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; max-height: min(300px, 50vh); overflow-y: auto; }
+.mood { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 10px; border: 1px solid var(--panel-line); }
+.mood:hover { border-color: #b9c0cc; }
+.mood-go > span:last-child { flex: 1; min-width: 0; overflow: hidden; }
+.mood-go { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; display: flex; justify-content: flex-start; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; color: var(--panel-ink); cursor: pointer; }
+.mood-thumb { width: 54px; height: 38px; border-radius: 7px; flex: none; background: #1e3e76 center / cover no-repeat; display: grid; place-items: center; color: #fff; font-size: 1rem; }
+.mood-go b { display: block; font-size: .92rem; }
+.mood-go small { display: block; color: var(--panel-soft); font-size: .76rem; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mood-star, .mood-del { height: 26px; border: 0; border-radius: 6px; background: transparent; color: #9aa1ae; cursor: pointer; flex: none; }
+.mood-del { width: 26px; font-size: 1.05rem; }
+.mood-star { padding: 0 8px; border: 1px solid #dde1e8; border-radius: 999px; font-size: .68rem; font-weight: 700; color: #6b7488; }
+.mood-star[aria-pressed="true"] { background: #13284d; border-color: #13284d; color: #fff; }
+.mood-star:hover, .mood-del:hover { background: #f0f2f6; color: var(--panel-ink); }
+.mood-empty { color: var(--panel-soft); font-size: .86rem; padding: 10px 2px; }
+@media (max-width: 760px) { .tools { gap: 4px; } .tool-btn { width: 34px; } }
+.mood-star[aria-pressed="true"], .mood-star[aria-pressed="true"]:hover { background: #13284d; border-color: #13284d; color: #fff; }
+
+/* Captions: YouTube draws them inside the video, so show the whole video above the bottom bar */
+.cc-btn { font: 800 .72rem var(--font-body); letter-spacing: .04em; }
+.cc-btn[aria-pressed="true"] { background: #fff; color: #10172a; }
+body.cc[data-bg="media"]:not(.spotify) #stage { bottom: var(--foot-h, 110px); }
+body.cc[data-bg="media"]:not(.spotify) #stage iframe {
+  top: 0; left: 0; transform: none; width: 100%; height: 100%; min-width: 0; min-height: 0;
+}
+
+/* ---------- Full screen: just the timer and the background ---------- */
+#fullBtn {
+  position: absolute; top: 10px; left: 10px; width: 34px; height: 34px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--ink); display: grid; place-items: center; opacity: .8;
+}
+#fullBtn:hover { background: var(--glass-strong); opacity: 1; }
+#fullBtn svg { width: 18px; height: 18px; }
+body.mini #fullBtn { display: none; }
+body.full header, body.full footer, body.full #layerTip { display: none !important; }
+body.full .shell { grid-template-rows: 1fr; }
+body.full main { padding-block: 24px; }
+
+.tools-col { display: flex; flex-direction: column; gap: 6px; }
+.adjust { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.adj-mode {
+  display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 999px; padding: 3px 8px 3px 6px;
+  background: var(--glass); color: var(--ink); font: 600 .72rem var(--font-body); cursor: pointer; min-width: 74px;
+}
+.adj-mode:hover { background: var(--glass-strong); }
+.adj-mode svg { width: 14px; height: 14px; flex: none; }
+.adj-mode .adj-swap { width: 11px; height: 11px; opacity: .6; margin-left: auto; }
+#adjSlider { width: 96px; accent-color: #fff; }
+#shadeLayer { position: fixed; inset: 0; z-index: 1; pointer-events: none; background: rgba(0,0,0,var(--shade, 0)); }
+/* Blur: soften every kind of background (video, cover art, photo, scenes, stars, rain) */
+#stage, #bgStage, #bgLayer, #sky, #rain, #artCard { filter: blur(var(--blur, 0px)); transform: scale(var(--bscale, 1)); }
+
+#bgPoster { position: absolute; inset: 0; background: #0b1020 center / cover no-repeat; opacity: 1; transition: opacity .6s ease; pointer-events: none; }
+#bgPoster.gone { opacity: 0; }
+
+
+.tools { justify-content: center; }
+/* Moods: a labelled button so it's obvious what it does */
+.tool-btn.mood-btn { width: auto; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 6px; font: 700 .82rem var(--font-body); }
+.tool-btn.mood-btn svg { width: 16px; height: 16px; }
+@media (max-width: 760px) { .tool-btn.mood-btn { width: 34px; padding: 0; justify-content: center; } .mood-txt { display: none; } }
+
+/* Link box: a small arrow inside the box instead of a separate Load button */
+.url-wrap { position: relative; flex: 1; min-width: 0; display: flex; }
+.url-wrap #url { flex: 1; }
+#urlForm .url-go {
+  position: absolute; right: 4px; top: 4px; height: 32px; width: 34px; padding: 0; border: 0; border-radius: 6px;
+  display: grid; place-items: center; background: transparent; color: var(--ink-soft); cursor: pointer;
+}
+#urlForm .url-go:hover, #urlForm .url-go:focus-visible { background: var(--glass-strong); color: var(--ink); }
+#urlForm .url-go svg { width: 18px; height: 18px; }
+
+.mp-add { border: 1px dashed #c6ccd8; border-radius: 10px; padding: 9px 12px; background: transparent; color: #13284d; font: 700 .84rem var(--font-body); cursor: pointer; text-align: left; }
+.mp-add:hover { background: #f3f4f7; border-style: solid; }
+.mp-savebox { display: grid; gap: 8px; }
+.tool-btn[aria-expanded="true"]::after { display: none; }
+/* Moods: text only, everywhere */
+.tool-btn.mood-btn { padding: 0 14px; }
+@media (max-width: 760px) { .tool-btn.mood-btn { width: auto; padding: 0 12px; } .mood-txt { display: inline; } }
+
+/* ---------- Phones: slimmer bottom bar ---------- */
+.sounds-btn, .brk-short, .sp-app { display: none; }
+@media (max-width: 560px) {
+  .sounds-btn { display: inline-flex; }
+  .sounds-btn[aria-expanded="true"] { background: #fff; color: #10172a; }
+  footer .sounds {
+    display: none; position: fixed; z-index: 9; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(var(--foot-h, 110px) + 4px); flex-wrap: wrap; gap: 8px; padding: 12px; border-radius: 14px;
+    background: rgba(10,14,26,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 12px 30px rgba(0,0,0,.4);
+  }
+  body.sounds-open footer .sounds { display: flex; }
+  footer .amb-vol { display: none !important; }
+  body.sounds-open footer .amb-vol:not([hidden]) { display: inline-flex !important; }
+  .brk-long { display: none; } .brk-short { display: inline; }
+  #videoTitle { display: none; }
+  footer { flex-wrap: nowrap; gap: 6px; }
+  footer .seekrow { display: none; }
+  footer .icon-btn { width: 30px; height: 30px; flex: none; }
+  #vidRestart { display: none; }
+  footer .slider input { width: 56px; }
+  .sounds-btn, #breakToggle { padding: 6px 10px; font-size: .78rem; flex: none; }
+  #breakToggle .chip-dot { width: 24px; height: 14px; }
+  #breakToggle .chip-dot::after { width: 10px; height: 10px; }
+  #breakToggle[aria-pressed="true"] .chip-dot::after { transform: translateX(10px); }
+  .sp-app { display: block; text-align: center; padding: 9px 12px; border-radius: 10px; background: #1db954; color: #04210f; font-weight: 700; font-size: .88rem; text-decoration: none; }
+}
+@media (hover: none) and (min-width: 561px) { .sp-app { display: block; text-align: center; padding: 9px 12px; border-radius: 10px; background: #1db954; color: #04210f; font-weight: 700; font-size: .88rem; text-decoration: none; } }
+
+/* iPad portrait and other mid-size screens: keep the bottom bar on one line */
+@media (min-width: 561px) and (max-width: 900px) {
+  #videoTitle { display: none; }
+  footer { flex-wrap: nowrap; }
+  footer .slider input { width: 80px; }
+  .layer-tog { font-size: .76rem; }
+}
 </style>
 </head>
 <body class="no-video">
@@ -689,12 +830,13 @@ body.mini .card::after {
 <canvas id="sky" aria-hidden="true"></canvas>
 <div id="bgLayer" aria-hidden="true"></div>
 <canvas id="rain" aria-hidden="true"></canvas>
-<div id="bgStage" aria-hidden="true"><div id="bgPlayer"></div></div>
+<div id="bgStage" aria-hidden="true"><div id="bgPlayer"></div><div id="bgPoster"></div></div>
 <div id="stage"><div id="player"></div></div>
 <div id="art" aria-hidden="true"></div>
 
 <div id="artCard" aria-hidden="true"><img id="artImg" alt=""></div>
 <div id="veil"></div>
+<div id="shadeLayer" aria-hidden="true"></div>
 
 <div class="shell">
   <header>
@@ -703,23 +845,39 @@ body.mini .card::after {
       <span class="brand-name">Focus Tube<span class="byline">by TK Saccoh</span></span>
     </div>
     <form id="urlForm" autocomplete="off">
-      <input id="url" type="url" placeholder="YouTube or Spotify link" aria-label="YouTube or Spotify link" aria-describedby="urlHint">
+      <span class="url-wrap">
+        <input id="url" type="url" placeholder="YouTube or Spotify link" aria-label="YouTube or Spotify link" aria-describedby="urlHint">
+      </span>
       <button class="btn-ghost" type="submit">Load</button>
-      <p class="url-hint" id="urlHint"><span class="hint-long">Paste a link, or try:</span><span class="hint-short">Try:</span>
-        <button type="button" class="try-btn" id="sampleVideo">Sample video</button>
-        <button type="button" class="try-btn" data-url="https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ">Sample Spotify playlist</button>
+        <button class="tool-btn mood-btn" id="moodsBtn" type="button" data-label="Save and switch between setups" aria-label="Moods: save and switch between setups" aria-expanded="false" aria-controls="moodPop"><span class="mood-txt">Moods</span></button>
+      <p class="url-hint" id="urlHint"><span class="hint-long">Try:</span><span class="hint-short">Try:</span>
+        <button type="button" class="try-btn" id="sampleVideo">YouTube</button>
+        <button type="button" class="try-btn" data-url="https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ">Spotify</button>
+        <button type="button" class="try-btn" id="sampleScene" title="Puts a calm sunset-over-the-ocean video in the background">Scene</button>
         <button type="button" class="new-here" data-open-tour><i>?</i>New here?</button>
       </p>
     </form>
+    <div class="tools-col">
     <div class="tools" role="toolbar" aria-label="Tools">
-      <button class="tool-btn" id="defaultVidBtn" type="button" data-label="Reset to starry sky" aria-label="Reset: stop the video or music and show the starry sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
-    <button class="tool-btn" id="tasksBtn" type="button" data-label="To-do (T)" aria-label="To-do list" aria-expanded="false" aria-controls="tasks">
+    <button class="tool-btn" id="tasksBtn" type="button" data-label="To-do" aria-label="To-do list" aria-expanded="false" aria-controls="tasks">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span class="badge" id="tasksBadge" hidden>0</span>
   </button>
     <button class="tool-btn" id="customizeBtn" type="button" data-label="Customize" aria-label="Customize background">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>
   </button>
+<button class="tool-btn" id="defaultVidBtn" type="button" data-label="Reset to the starry sky" aria-label="Reset: stop the video or music and show the starry sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
       <button class="tool-btn" id="settingsBtn" type="button" data-label="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+      <div class="adjust" role="group" aria-label="Background adjustment">
+        <button type="button" class="adj-mode" id="adjMode" title="Switch between Dim, Tint and Blur">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g id="adjIcon"></g></svg><span id="adjLabel">Dim</span>
+          <svg class="adj-swap" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l-3 3 3 3M4 7h12M17 20l3-3-3-3M20 17H8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <input id="adjSlider" type="range" min="0" max="80" value="0" aria-label="Dim the background">
+        <input id="dim" type="range" min="0" max="90" value="0" hidden aria-hidden="true">
+        <input id="shade" type="range" min="0" max="80" value="0" hidden aria-hidden="true">
+        <input id="blur" type="range" min="0" max="16" value="0" hidden aria-hidden="true">
+      </div>
     </div>
   </header>
 
@@ -727,7 +885,11 @@ body.mini .card::after {
     <div id="notice" hidden></div>
     <div class="progress"><div id="bar"></div></div>
     <section class="card" aria-label="Pomodoro timer">
-      <button id="miniBtn" type="button" aria-label="Minimize timer (M)" title="Minimize timer (M)">
+      <span id="round" title="Pomodoro round 1">#1</span>
+      <button id="fullBtn" type="button" aria-pressed="false" aria-label="Full screen" title="Full screen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fullIcon" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button id="miniBtn" type="button" aria-label="Minimize timer" title="Minimize timer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="miniIcon" d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
       </button>
       <div class="tabs" role="tablist">
@@ -750,7 +912,6 @@ body.mini .card::after {
       </div>
     </section>
     <div class="status">
-      <div id="round">#1</div>
       <div id="message">Time to focus!</div>
       <button id="currentTask" type="button" title="Open your to-do list" hidden></button>
       <div class="break-note" id="breakNote" hidden>
@@ -760,6 +921,7 @@ body.mini .card::after {
     </div>
     <div id="spotifyWrap" hidden>
       <div id="spotifySlot"><div id="spotifyEmbed"></div></div>
+      <a class="sp-app" id="spAppLink" href="https://open.spotify.com" target="_blank" rel="noopener">Play full songs in the Spotify app ↗</a>
       <p class="sp-hint">Only hearing 30-second previews? Log in at <a href="https://open.spotify.com" target="_blank" rel="noopener">open.spotify.com</a> in this same browser, then reload this page.</p>
     </div>
   </main>
@@ -782,10 +944,12 @@ body.mini .card::after {
     <button class="icon-btn" id="vidMute" type="button" aria-label="Mute video" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor"/><path id="vidMuteWaves" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
     </button>
+    <button class="icon-btn cc-btn" id="vidCC" type="button" aria-pressed="false" aria-label="Captions" title="Captions (YouTube only)" hidden>CC</button>
     <label class="slider" title="Video volume">
       <span>Vol</span><input id="volume" type="range" min="0" max="100" value="40" aria-label="Video volume">
     </label>
-    <div class="sounds" role="group" aria-label="Background sound">
+    <button type="button" class="chip sounds-btn" id="soundsBtn" aria-expanded="false" aria-controls="soundsGroup">🎵 Sounds</button>
+    <div class="sounds" id="soundsGroup" role="group" aria-label="Background sound">
       <button type="button" class="snd" data-sound="rain" title="Rain" aria-label="Rain" aria-pressed="false">🌧</button>
       <button type="button" class="snd" data-sound="brown" title="Brown noise" aria-label="Brown noise" aria-pressed="false">〰</button>
       <button type="button" class="snd" data-sound="white" title="Soft white noise" aria-label="Soft white noise" aria-pressed="false">☁</button>
@@ -800,11 +964,8 @@ body.mini .card::after {
       <span><small>Up next</small><b id="upNextTitle">Next video</b></span>
     </button>
     <button class="chip" id="breakToggle" type="button" aria-pressed="false" title="Keep the video playing during breaks (B)">
-      <span class="chip-dot" aria-hidden="true"></span>Play on breaks
+      <span class="chip-dot" aria-hidden="true"></span><span class="brk-long">Play on breaks</span><span class="brk-short">Breaks</span>
     </button>
-    <label class="slider" title="How much the colour covers the video">
-      <span>Tint</span><input id="dim" type="range" min="0" max="90" value="0" aria-label="Tint strength">
-    </label>
   </footer>
 </div>
 
@@ -825,7 +986,7 @@ body.mini .card::after {
 </aside>
 
 <div id="layerTip" role="status" hidden>
-  <span>✨ <b>New:</b> pick 🌧 〰 or ☁ below and tick <b>Layer under music</b> to hear it under your music.</span>
+  <span>✨ <b>New:</b> pick 🌧, 〰, or ☁ below and tick <b>Layer under music</b> to hear it under your music.</span>
   <button type="button" id="layerTipOk">Got it</button>
 </div>
 
@@ -833,7 +994,7 @@ body.mini .card::after {
   <div class="tr-wrap">
     <div class="tr-head">
       <span class="tr-ic" id="trIc" aria-hidden="true">▶</span>
-      <div><small id="trStep">Step 1 of 6</small><h2 id="trTitle">Add your music</h2></div>
+      <div><small id="trStep">Step 1 of 5</small><h2 id="trTitle">Upload your content</h2></div>
       <button class="tr-x" id="trClose" type="button" aria-label="Close tutorial">×</button>
     </div>
     <div class="tr-guide" id="trGuide" aria-hidden="true"></div>
@@ -846,6 +1007,16 @@ body.mini .card::after {
   </div>
 </dialog>
 
+<div id="moodPop" class="mood-pop" role="dialog" aria-label="Moods" hidden>
+  <div class="mp-head"><b>Moods</b><span>Tap one to switch to it</span></div>
+  <ul id="moodList" class="mood-list"></ul>
+  <button type="button" class="mp-add" id="moodAdd" aria-expanded="false" aria-controls="moodSaveBox">＋ Save what’s on now</button>
+  <div id="moodSaveBox" class="mp-savebox" hidden>
+    <p class="mp-now" id="moodNow"></p>
+    <div class="mp-save"><input id="moodName" type="text" maxlength="40" placeholder="Name this mood, like “Rainy lofi”" aria-label="Mood name"><button id="moodSave" type="button">Save</button></div>
+  </div>
+</div>
+
 <dialog id="soundDlg">
   <form method="dialog">
     <div class="dlg-head"><h2>Your own background sound</h2><button value="close" aria-label="Close">×</button></div>
@@ -853,12 +1024,12 @@ body.mini .card::after {
       <div class="group">
         <h3>Upload an audio file</h3>
         <input id="sdFile" type="file" accept="audio/*" aria-label="Choose an audio file">
-        <p class="hint">MP3, M4A, WAV or OGG. It stays on this device only.</p>
+        <p class="hint">MP3, M4A, WAV, or OGG. It stays on this device only.</p>
       </div>
       <div class="group">
         <h3>Or paste a link</h3>
-        <div class="bg-extra"><input id="sdUrl" type="url" placeholder="YouTube link or direct .mp3 link" aria-label="Sound link"><button class="smallbtn" id="sdUse" type="button">Use</button></div>
-        <p class="hint">A YouTube video (like a 10-hour rain video) plays as sound only. Other links must go straight to an audio file.</p>
+        <div class="bg-extra"><input id="sdUrl" type="url" placeholder="Direct link to an .mp3 or other audio file" aria-label="Sound link"><button class="smallbtn" id="sdUse" type="button">Use</button></div>
+        <p class="hint">The link must go straight to an audio file (ending in .mp3, .m4a, or .wav).</p>
         <p class="hint" id="sdCurrent" hidden></p>
       </div>
     </div>
@@ -876,12 +1047,12 @@ body.mini .card::after {
           <label class="bg-opt"><input type="radio" name="bg" value="media"><span class="bg-sw sw-media"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>Video / cover art</label>
           <label class="bg-opt"><input type="radio" name="bg" value="stars"><span class="bg-sw sw-stars"></span>Starry night</label>
           <label class="bg-opt"><input type="radio" name="bg" value="rain"><span class="bg-sw sw-rain"></span>Rain</label>
-          <label class="bg-opt"><input type="radio" name="bg" value="solid"><span class="bg-sw sw-solid"></span>Solid colour</label>
+          <label class="bg-opt"><input type="radio" name="bg" value="solid"><span class="bg-sw sw-solid"></span>Solid color</label>
           <label class="bg-opt"><input type="radio" name="bg" value="gradient"><span class="bg-sw sw-gradient"></span>Gradient</label>
           <label class="bg-opt"><input type="radio" name="bg" value="photo"><span class="bg-sw sw-photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Your photo</label>
           <label class="bg-opt"><input type="radio" name="bg" value="video"><span class="bg-sw sw-video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg></span>Calming video</label>
         </div>
-        <div class="bg-extra" data-for="solid" hidden><label for="bgColor">Colour</label><input id="bgColor" type="color"></div>
+        <div class="bg-extra" data-for="solid" hidden><label for="bgColor">Color</label><input id="bgColor" type="color"></div>
         <div class="bg-extra" data-for="gradient" hidden><label for="bgColor1">From</label><input id="bgColor1" type="color"><label for="bgColor2">to</label><input id="bgColor2" type="color"></div>
         <div class="bg-extra" data-for="photo" hidden>
           <input id="bgPhoto" type="file" accept="image/*" aria-label="Choose a photo">
@@ -892,7 +1063,6 @@ body.mini .card::after {
           <input id="bgVideoUrl" type="url" placeholder="Or paste any YouTube link" aria-label="Background video link">
           <button class="smallbtn" id="bgVideoUse" type="button">Use</button>
         </div>
-        <p class="hint" id="audioNote" hidden>Your YouTube link keeps playing behind this background as sound only. Spotify plays as normal.</p>
       </div>
       <div class="group">
         <h3>Spotify cover art</h3>
@@ -950,7 +1120,8 @@ body.mini .card::after {
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const DEFAULT_URL = ""; // start on the starry sky; people add their own video or music
+  // First visit on any device: this Bob Ross episode (backups below take over if it's ever removed)
+  const DEFAULT_URL = "https://www.youtube.com/watch?v=lLWEXRAnQd0&list=PLAEQD0ULngi67rwmhrkNjMZKvyCReqDV4";
 
   // ---------- Storage (best effort) ----------
   const store = {
@@ -965,7 +1136,7 @@ body.mini .card::after {
     volume: 40, muted: false, dim: 0, spList: false,
     bg: "media", bgColor: "#1e3e76", bgColor1: "#1e3e76", bgColor2: "#7a3e8f",
     bgVideo: "https://www.youtube.com/watch?v=aSk-D86aOtc",
-    coverMode: "song", coverStyle: "clear", sound: "rain", layerOn: false, ambVol: 35
+    coverMode: "song", coverStyle: "clear", sound: "rain", layerOn: false, ambVol: 35, cc: false, blur: 0, shade: 0, adjMode: "shade"
   }, store.get("settings", {}));
   const saveSettings = () => store.set("settings", settings);
 
@@ -990,6 +1161,7 @@ body.mini .card::after {
     document.documentElement.style.setProperty("--progress", pct);
     $("miniLabel").textContent = state.mode === "focus" ? "Focus" : state.mode === "short" ? "Short break" : "Long break";
     $("round").textContent = "#" + state.round;
+    $("round").title = "Pomodoro round " + state.round;
     $("message").textContent = MODES[state.mode].msg;
     document.title = fmt(state.remaining) + " – " + (state.mode === "focus" ? "Time to focus!" : "Time for a break!");
     document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.mode === state.mode)));
@@ -1008,7 +1180,19 @@ body.mini .card::after {
     if (autoStart) start(); else syncVideo();
   }
 
+  // Ask the phone or laptop not to lock the screen while a session is running
+  let wakeLock = null;
+  async function keepAwake(on) {
+    try {
+      if (on && !wakeLock && "wakeLock" in navigator) {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => { wakeLock = null; });
+      } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
+    } catch { wakeLock = null; }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && state.running) keepAwake(true); });
   function start() {
+    keepAwake(true);
     unlockAudio();
     if (state.remaining <= 0) state.remaining = state.total;
     state.running = true;
@@ -1018,6 +1202,7 @@ body.mini .card::after {
     render(); syncVideo();
   }
   function stop(sync = true) {
+    keepAwake(false);
     state.running = false;
     clearInterval(tickId); tickId = null;
     render(); if (sync) syncVideo();
@@ -1047,9 +1232,10 @@ body.mini .card::after {
     setMode(t.dataset.mode);
   }));
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, dialog, textarea, #tasks")) return;
+    if (e.target.closest("input, dialog, textarea, #tasks, #moodPop")) return;
     if (e.code === "Space") { e.preventDefault(); state.running ? stop() : start(); }
     if (e.code === "KeyM" && !e.metaKey && !e.ctrlKey && !e.altKey) setMini(!settings.mini);
+    if (e.code === "KeyF" && !e.metaKey && !e.ctrlKey && !e.altKey) setFull(!document.body.classList.contains("full"));
     if (e.code === "KeyB" && !e.metaKey && !e.ctrlKey && !e.altKey) setBreakVideo(settings.focusOnly);
     if (e.code === "KeyT" && !e.metaKey && !e.ctrlKey && !e.altKey) toggleTasks();
   });
@@ -1079,6 +1265,23 @@ body.mini .card::after {
   }
   $("miniBtn").addEventListener("click", () => setMini(!settings.mini));
 
+  // ---------- Full screen ----------
+  function setFull(on) {
+    document.body.classList.toggle("full", on);
+    $("fullBtn").setAttribute("aria-pressed", String(on));
+    const label = on ? "Exit full screen" : "Full screen";
+    $("fullBtn").setAttribute("aria-label", label); $("fullBtn").title = label;
+    $("fullIcon").setAttribute("d", on ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");
+    try {
+      if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    } catch {}
+    if (typeof measureFooter === "function") measureFooter();
+  }
+  $("fullBtn").addEventListener("click", () => setFull(!document.body.classList.contains("full")));
+  // Pressing Esc leaves the browser's full screen; leave Focus Tube's full screen with it
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && document.body.classList.contains("full")) setFull(false); });
+
   // ---------- Alarm (Web Audio, no files needed) ----------
   let actx = null;
   function unlockAudio() {
@@ -1103,6 +1306,7 @@ body.mini .card::after {
 
   // ---------- Sample video (tried in order until one plays) ----------
   const SAMPLE_VIDEOS = [
+    "https://www.youtube.com/watch?v=lLWEXRAnQd0&list=PLAEQD0ULngi67rwmhrkNjMZKvyCReqDV4",  // the default Bob Ross episode, in its season playlist
     "https://www.youtube.com/watch?v=MxuHvYp69y0",
     "https://www.youtube.com/watch?v=1s58rW0_LN4",
     "https://www.youtube.com/playlist?list=PLAEQD0ULngi69x_7JbQvSMprLRK_KSVLu",  // The Joy of Painting, Season 1
@@ -1178,7 +1382,8 @@ body.mini .card::after {
     $("stage").replaceChildren(host);
 
     isPlaylist = !!parsed.list;
-    const vars = { autoplay: 0, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, modestbranding: 1, fs: 0, origin: location.origin };
+    const vars = { autoplay: 0, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, modestbranding: 1, fs: 0, origin: location.origin,
+                   cc_load_policy: settings.cc ? 1 : 0, cc_lang_pref: (navigator.language || "en").slice(0, 2) };
     if (parsed.list) { vars.listType = "playlist"; vars.list = parsed.list; }
     else { vars.loop = 1; vars.playlist = parsed.id; }
 
@@ -1201,6 +1406,7 @@ body.mini .card::after {
           player.setVolume(settings.volume);
           settings.muted ? player.mute() : player.unMute();
           if (isPlaylist) { try { player.setLoop(true); } catch {} }
+          $("vidCC").hidden = false; applyCC();
           ["vidPlay", "vidMute", "vidNext", "vidRestart"].forEach(id => $(id).disabled = false);
           $("vidNext").hidden = !isPlaylist;
           updateTitle(); updateVideoButtons(); updateBreakUI();
@@ -1243,8 +1449,8 @@ body.mini .card::after {
     try { const s = player.getPlayerState(); return s === YT.PlayerState.PLAYING || s === YT.PlayerState.BUFFERING; } catch { return false; }
   }
   function updateVideoButtons() {
-    if (useAmbient()) {
-      const playing = !ambient.paused;
+    if (noLink()) {
+      const playing = useAmbient() && !ambient.paused;
       $("vidPlayIcon").setAttribute("d", playing ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5v14l11-7z");
       $("vidPlay").setAttribute("aria-label", playing ? "Pause sound" : "Play sound");
       $("vidMuteWaves").setAttribute("d", ambient.muted ? "M16 9l6 6M22 9l-6 6" : "M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14");
@@ -1344,6 +1550,7 @@ body.mini .card::after {
     spController = null; spReady = false; spPaused = true; spStarted = false;
     $("spotifyWrap").hidden = true;
     $("spListBtn").hidden = true;
+    $("vidCC").hidden = true; document.body.classList.remove("cc");
     $("vidNext").hidden = true; // YouTube shows it again only for playlists
     document.body.classList.remove("spotify");
     source = "youtube";
@@ -1377,6 +1584,7 @@ body.mini .card::after {
     if (source !== "spotify") return; // another link was loaded meanwhile
 
     setPlaylistArt(sp.uri);
+    { const [, t, id] = sp.uri.split(":"); $("spAppLink").href = `https://open.spotify.com/${t}/${id}`; }
     IFrameAPI.createController($("spotifyEmbed"), { uri: sp.uri, width: "100%", height: spHeight() }, (controller) => {
       spController = controller;
       controller.addListener("ready", () => {
@@ -1475,10 +1683,15 @@ body.mini .card::after {
       if (ctx && master) master.gain.setTargetAtTime(level(), ctx.currentTime, .1);
     };
     api.change = () => {
-      const wasPlaying = !api.paused;
-      if (wasPlaying) api.pause();
-      if (ctx && ambientKind() !== "custom") build();
-      if (wasPlaying) api.play();
+      const playing = !api.paused, k = ambientKind();
+      if (k === "custom") {
+        if (ctx && master) master.gain.setTargetAtTime(0, ctx.currentTime, .15);
+        if (playing) customSound.play(level() / .6);
+        return;
+      }
+      customSound.pause();
+      if (ctx) build();                       // swap the sound in place; the volume stays where it is
+      if (playing && k !== "off") api.play();
     };
     return api;
   })();
@@ -1501,22 +1714,7 @@ body.mini .card::after {
     async function load(cs) {
       teardown();
       if (!cs) return;
-      if (cs.type === "youtube") {
-        try { await loadApi(); } catch { notice("Couldn’t reach YouTube for your background sound."); return; }
-        let wrap = $("customYtWrap");
-        if (!wrap) { wrap = document.createElement("div"); wrap.id = "customYtWrap"; wrap.style.cssText = "position:fixed;width:1px;height:1px;left:-10px;top:-10px;overflow:hidden;opacity:0;pointer-events:none"; document.body.appendChild(wrap); }
-        wrap.replaceChildren(Object.assign(document.createElement("div"), { id: "customYt" }));
-        const p = parseYouTube(cs.url);
-        yt = new YT.Player("customYt", {
-          width: 1, height: 1, videoId: p.id || undefined,
-          playerVars: Object.assign({ controls: 0, playsinline: 1, origin: location.origin }, p.list ? { listType: "playlist", list: p.list } : { loop: 1, playlist: p.id }),
-          events: {
-            onReady() { ytReady = true; yt.setVolume(Math.round(vol * 100)); if (want) yt.playVideo(); },
-            onError() { notice("Your background sound’s YouTube link can’t play on other sites. Pick a different one in the sound menu."); }
-          }
-        });
-        return;
-      }
+      if (cs.type === "youtube") return;   // YouTube links are no longer used as background sounds
       if (cs.type === "file") {
         const blob = await idb.get("customSound").catch(() => null);
         if (!blob) { notice("Your uploaded sound wasn’t found on this device. Choose it again from the sound menu."); return; }
@@ -1702,6 +1900,31 @@ body.mini .card::after {
       if (ready) player.seekTo(0, true);
     } catch {}
   });
+  // ---------- Captions (YouTube) ----------
+  function measureFooter() {
+    if (document.body.classList.contains("full")) { document.documentElement.style.setProperty("--foot-h", "0px"); return; }
+    const f = document.querySelector("footer");
+    if (f) document.documentElement.style.setProperty("--foot-h", Math.ceil(innerHeight - f.getBoundingClientRect().top + 8) + "px");
+  }
+  window.addEventListener("resize", measureFooter);
+  function applyCC() {
+    measureFooter();
+    document.body.classList.toggle("cc", !!settings.cc && source === "youtube" && !!player);
+    $("vidCC").setAttribute("aria-pressed", String(!!settings.cc));
+    $("vidCC").title = settings.cc ? "Captions on (tap to turn off)" : "Captions";
+    if (!ready || !player) return;
+    try {
+      if (settings.cc) {
+        player.loadModule("captions");
+        player.setOption("captions", "track", { languageCode: (navigator.language || "en").slice(0, 2) });
+      } else player.unloadModule("captions");
+    } catch {}
+  }
+  $("vidCC").addEventListener("click", () => {
+    settings.cc = !settings.cc; saveSettings(); applyCC();
+    if (settings.cc && settings.bg !== "media") notice("Captions show on the video itself. Your background is set to something else, so switch Customize back to <b>Video / cover art</b> to see them.");
+  });
+
   $("vidMute").addEventListener("click", () => {
     if (useAmbient()) { ambient.muted = !ambient.muted; settings.muted = ambient.muted; saveSettings(); ambient.refresh(); updateVideoButtons(); return; }
     if (!ready) return;
@@ -1716,11 +1939,54 @@ body.mini .card::after {
     ambient.refresh();
     if (ready) { player.setVolume(settings.volume); if (settings.volume > 0 && player.isMuted()) { player.unMute(); settings.muted = false; } updateVideoButtons(); }
   });
+  function applyBlur() {
+    const v = settings.blur || 0;
+    document.documentElement.style.setProperty("--blur", v + "px");
+    document.documentElement.style.setProperty("--bscale", (1 + v * 0.006).toFixed(3));  // hide soft edges
+    $("blur").value = v;
+  }
+  $("blur").addEventListener("input", (e) => { settings.blur = +e.target.value; saveSettings(); applyBlur(); });
+  applyBlur();
+  function applyShade() {
+    document.documentElement.style.setProperty("--shade", ((settings.shade || 0) / 100).toFixed(2));
+    $("shade").value = settings.shade || 0;
+  }
+  $("shade").addEventListener("input", (e) => { settings.shade = +e.target.value; saveSettings(); applyShade(); });
+  applyShade();
+
+  // One slider, three jobs: Dim (darken), Tint (session color), Blur
+  const ADJ = {
+    shade: { label: "Dim",  input: "dim",  icon: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>', aria: "Dim the background" },
+    dim:   { label: "Tint", icon: '<path d="M12 3c3.5 4.2 6 7.4 6 10.5a6 6 0 0 1-12 0C6 10.4 8.5 7.2 12 3z" fill="currentColor"/>', aria: "Tint the background with the session color" },
+    blur:  { label: "Blur", icon: '<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".3"/>', aria: "Blur the background" }
+  };
+  const ADJ_ORDER = ["shade", "dim", "blur"];
+  function showAdj() {
+    const key = ADJ[settings.adjMode] ? settings.adjMode : "shade", a = ADJ[key], src = $(key);
+    $("adjIcon").innerHTML = a.icon; $("adjLabel").textContent = a.label;
+    $("adjSlider").min = src.min; $("adjSlider").max = src.max; $("adjSlider").value = src.value;
+    $("adjSlider").setAttribute("aria-label", a.aria);
+    const next = ADJ[ADJ_ORDER[(ADJ_ORDER.indexOf(key) + 1) % 3]].label;
+    $("adjMode").title = `${a.label} the background. Tap to switch to ${next}`;
+    $("adjMode").setAttribute("aria-label", `${a.label}. Tap to switch to ${next}`);
+  }
+  $("adjMode").addEventListener("click", () => {
+    settings.adjMode = ADJ_ORDER[(ADJ_ORDER.indexOf(settings.adjMode) + 1) % 3]; saveSettings(); showAdj();
+  });
+  $("adjSlider").addEventListener("input", (e) => {
+    const src = $(settings.adjMode); src.value = e.target.value; src.dispatchEvent(new Event("input"));
+  });
   $("dim").addEventListener("input", (e) => {
     settings.dim = +e.target.value; saveSettings();
     document.documentElement.style.setProperty("--dim", settings.dim / 100);
   });
 
+  $("url").addEventListener("paste", () => {
+    setTimeout(() => {
+      const v = $("url").value.trim();
+      if (parseSpotify(v) || parseYouTube(v)) { sampleQueue = []; loadVideo(v); $("url").blur(); }
+    }, 0);
+  });
   $("urlForm").addEventListener("submit", (e) => { e.preventDefault(); sampleQueue = []; loadVideo($("url").value); $("url").blur(); });
   // Stop whatever is playing and go back to the plain starry sky.
   function clearMedia() {
@@ -1738,7 +2004,13 @@ body.mini .card::after {
     notice(""); updateBreakUI();
     showAmbient(); syncVideo();   // back to the default sound
   }
-  $("defaultVidBtn").addEventListener("click", clearMedia);
+  // ↺ Reset: stop any music or video and go back to the starry sky, whatever was changed
+  function resetToSky() {
+    clearMedia();
+    if (settings.bg !== "media") setBg({ bg: "media" });
+    $("layerTip").hidden = true;
+  }
+  $("defaultVidBtn").addEventListener("click", resetToSky);
   document.querySelectorAll(".try-btn[data-url]").forEach(b => b.addEventListener("click", () => {
     sampleQueue = [];
     $("url").value = b.dataset.url; loadVideo(b.dataset.url);
@@ -1748,23 +2020,38 @@ body.mini .card::after {
     sampleQueue = SAMPLE_VIDEOS.slice(1);
     $("url").value = SAMPLE_VIDEOS[0]; loadVideo(SAMPLE_VIDEOS[0]);
   });
-  function soundChanged() {
+  function soundChanged(startIt) {
     saveSettings();
-    if (ambientKind() === "off") ambient.pause(); else ambient.change();
+    const wasPlaying = !ambient.paused;
+    if (ambientKind() === "off") ambient.pause();
+    else {
+      ambient.change();
+      if (!wasPlaying && (startIt || wantPlaying)) ambient.play();
+    }
     noLink() ? showAmbient() : updateSoundPick();
-    syncVideo();
   }
+  function setSoundsOpen(open) {
+    document.body.classList.toggle("sounds-open", open);
+    $("soundsBtn").setAttribute("aria-expanded", String(open));
+    if (open && typeof measureFooter === "function") measureFooter();
+  }
+  $("soundsBtn").addEventListener("click", (e) => { e.stopPropagation(); setSoundsOpen(!document.body.classList.contains("sounds-open")); });
+  document.addEventListener("click", (e) => {
+    if (!document.body.classList.contains("sounds-open")) return;
+    const path = e.composedPath();
+    if (!path.includes($("soundsGroup")) && !path.includes($("soundsBtn")) && !path.includes($("ambVolWrap")) && !path.includes($("soundDlg"))) setSoundsOpen(false);
+  });
   document.querySelectorAll(".snd").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.sound;
     if (k === "custom" && (!settings.customSound || settings.sound === "custom")) { openSoundDlg(); return; }
     settings.sound = settings.sound === k ? "off" : k;   // click the lit one again to turn sound off
-    soundChanged();
+    soundChanged(true);                                  // picking a sound plays it straight away
   }));
   $("layerChk").addEventListener("change", (e) => {
     settings.layerOn = e.target.checked;
     if (settings.layerOn && settings.sound === "off") settings.sound = "rain";
     $("layerTip").hidden = true; store.set("layerTipSeen", true);
-    soundChanged();
+    soundChanged(false);
   });
   function openSoundDlg() {
     const cs = settings.customSound;
@@ -1777,7 +2064,7 @@ body.mini .card::after {
     settings.sound = "custom";
     saveSettings();
     await customSound.load(cs);
-    ambient.change(); noLink() ? showAmbient() : updateSoundPick(); syncVideo();
+    soundChanged(true);                       // play your sound right away
     $("soundDlg").close();
   }
   $("sdFile").addEventListener("change", async (e) => {
@@ -1790,10 +2077,9 @@ body.mini .card::after {
   $("sdUse").addEventListener("click", () => {
     const u = $("sdUrl").value.trim();
     if (!u) { $("sdUrl").focus(); return; }
-    const yt = parseYouTube(u);
-    if (yt && !yt.mixOnly) return useCustom({ type: "youtube", url: u, name: "YouTube sound" });
+    if (parseYouTube(u) || parseSpotify(u)) { notice("YouTube and Spotify links can’t be used as a background sound. Upload an audio file, or paste a direct link to one (ending in .mp3, .m4a, or .wav)."); return; }
     if (/^https?:\/\//i.test(u)) return useCustom({ type: "url", url: u, name: decodeURIComponent(u.split("/").pop().split("?")[0]).replace(/\.[^.]+$/, "").slice(0, 40) || "Audio link" });
-    notice("Paste a YouTube link or a direct link to an audio file.");
+    notice("Paste a direct link to an audio file, or upload one instead.");
   });
   $("sdRemove").addEventListener("click", () => {
     settings.customSound = null;
@@ -1824,7 +2110,7 @@ body.mini .card::after {
       return;
     }
     resetting = true;
-    try { localStorage.removeItem("fta:settings"); localStorage.removeItem("fta:url"); localStorage.removeItem("fta:photo"); localStorage.removeItem("fta:tasks"); localStorage.removeItem("fta:activeTask"); localStorage.removeItem("fta:tasksOpen"); try { indexedDB.deleteDatabase("focustube"); } catch {} } catch {}
+    try { localStorage.removeItem("fta:settings"); localStorage.removeItem("fta:url"); localStorage.removeItem("fta:photo"); localStorage.removeItem("fta:tasks"); localStorage.removeItem("fta:activeTask"); localStorage.removeItem("fta:tasksOpen"); localStorage.removeItem("fta:moods"); localStorage.removeItem("fta:defaultMood"); try { indexedDB.deleteDatabase("focustube"); } catch {} } catch {}
     location.reload();
   });
   let resetting = false;
@@ -1846,7 +2132,7 @@ body.mini .card::after {
   const fileNotice = "This page is open as a file, and YouTube usually refuses to play videos there. " + serveHint;
 
   $("volume").value = settings.volume;
-  $("dim").value = settings.dim;
+  $("dim").value = settings.dim; showAdj();
   document.documentElement.style.setProperty("--dim", settings.dim / 100);
   setMode("focus");
   setMini(!!settings.mini);
@@ -2000,26 +2286,47 @@ body.mini .card::after {
   const BG_VIDEOS = [
     { name: "Sunset", url: "https://www.youtube.com/watch?v=aSk-D86aOtc" },
     { name: "Rain", url: "https://www.youtube.com/watch?v=YNuP7Fu7DXk" },
-    { name: "Puppies", url: "https://www.youtube.com/watch?v=68ak7F1CSoc" },
+    { name: "Puppies", url: "https://www.youtube.com/watch?v=uYJQIKAVBw8" },
     { name: "Cats", url: "https://www.youtube.com/watch?v=iKAewWqera8" }
   ];
-  let bgPlayer = null, bgPlayerUrl = null;
+  let bgPlayer = null, bgPlayerUrl = null, bgReady = false, bgPending = null;
   let photoData = store.get("photo", null);
+
+  // A still picture of the video shows straight away, then fades out once the video is moving
+  function showPoster(id) {
+    const poster = $("bgPoster"), hi = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, lo = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+    poster.style.backgroundImage = `url("${hi}"), url("${lo}")`;
+    poster.classList.remove("gone");
+  }
+  function hidePoster() { $("bgPoster").classList.add("gone"); }
 
   async function setBgVideo(url) {
     const parsed = parseYouTube(url);
     if (!parsed || !parsed.id) { notice("That background video link doesn’t look right. Pick a preset or paste a YouTube video link."); return; }
     if (bgPlayer && bgPlayerUrl === url) { try { bgPlayer.playVideo(); } catch {} return; }
-    try { await loadApi(); } catch { notice("Couldn’t reach YouTube for the background video."); return; }
-    if (bgPlayer) { try { bgPlayer.destroy(); } catch {} bgPlayer = null; }
-    $("bgStage").replaceChildren(Object.assign(document.createElement("div"), { id: "bgPlayer" }));
+    showPoster(parsed.id);
     bgPlayerUrl = url;
+    // Reuse the player we already have: swapping the video is much faster than building a new player
+    if (bgPlayer && bgReady) {
+      try { bgPlayer.mute(); bgPlayer.loadVideoById({ videoId: parsed.id }); } catch {}
+      return;
+    }
+    if (bgPlayer) { bgPending = parsed.id; return; }   // first player still starting: switch once it's ready
+    try { await loadApi(); } catch { notice("Couldn’t reach YouTube for the background video."); return; }
     bgPlayer = new YT.Player("bgPlayer", {
       videoId: parsed.id,
-      playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, loop: 1, playlist: parsed.id, origin: location.origin },
+      playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, origin: location.origin },
       events: {
-        onReady(e) { e.target.mute(); e.target.playVideo(); },
-        onError() { notice("That background video can’t play on other sites. Pick a different one in Customize."); }
+        onReady(e) {
+          bgReady = true; e.target.mute();
+          if (bgPending) { e.target.loadVideoById({ videoId: bgPending }); bgPending = null; }
+          else e.target.playVideo();
+        },
+        onStateChange(e) {
+          if (e.data === YT.PlayerState.PLAYING) hidePoster();
+          if (e.data === YT.PlayerState.ENDED) { e.target.seekTo(0); e.target.playVideo(); }   // loop
+        },
+        onError() { hidePoster(); notice("That background video can’t play on other sites. Pick a different one in Customize."); }
       }
     });
   }
@@ -2039,7 +2346,6 @@ body.mini .card::after {
     document.querySelectorAll('#customize input[name="coverMode"]').forEach(r => r.checked = r.value === settings.coverMode);
     document.querySelectorAll('#customize input[name="coverStyle"]').forEach(r => r.checked = r.value === settings.coverStyle);
     document.querySelectorAll("#customize .bg-extra").forEach(el => el.hidden = el.dataset.for !== b);
-    $("audioNote").hidden = b === "media";
     $("bgColor").value = settings.bgColor; $("bgColor1").value = settings.bgColor1; $("bgColor2").value = settings.bgColor2;
     const sw = document.querySelector("#customize .bg-grid");
     sw.style.setProperty("--sw-c1", b === "gradient" ? settings.bgColor1 : settings.bgColor);
@@ -2092,6 +2398,135 @@ body.mini .card::after {
     reader.readAsDataURL(file);
   });
   $("customizeBtn").addEventListener("click", () => { applyBg(); $("customize").showModal(); });
+
+  // Sample scene: the sunset-over-the-ocean video in the background
+  $("sampleScene").addEventListener("click", () => setBg({ bg: "video", bgVideo: BG_VIDEOS[0].url }));
+
+  // ---------- Moods: save and switch whole setups ----------
+  const BG_NAMES = { media: "Starry sky", stars: "Starry sky", rain: "Rain", solid: "Solid color", gradient: "Gradient", photo: "Your photo", video: "Calming video" };
+  const SOUND_NAMES = { rain: "Rain", brown: "Brown noise", white: "White noise", custom: "Your sound", off: "No sound" };
+  let moods = store.get("moods", []);
+  const saveMoods = () => store.set("moods", moods);
+  function currentMedia() {
+    if (source === "spotify") return "Spotify";
+    if (!player) return "";
+    const u = $("url").value;
+    if (SAMPLE_VIDEOS.includes(u)) return "Sample YouTube video";
+    const t = $("videoTitle").textContent;
+    return t && !/Loading|Didn’t load|Video ready|No video/.test(t) ? t : "YouTube video";
+  }
+  function bgLabel(m) {
+    if (m.bg === "video") { const v = BG_VIDEOS.find(x => x.url === m.bgVideo); return (v ? v.name : "Calming") + " video"; }
+    if (m.bg === "media" && m.url) return m.url.includes("spotify") ? "Cover art" : "Video";
+    return BG_NAMES[m.bg] || "Starry sky";
+  }
+  function moodSummary(m) {
+    const bits = [];
+    if (m.media) bits.push(m.media);
+    bits.push(bgLabel(m));
+    if (m.sound !== "off") bits.push((m.sound === "custom" && m.customSound ? m.customSound.name : SOUND_NAMES[m.sound]) + (m.url && m.layerOn ? " layered" : ""));
+    return bits.join(" · ");
+  }
+  function moodThumb(el, m) {
+    const ytId = (u) => { const p = parseYouTube(u || ""); return p && p.id; };
+    let img = null;
+    if (m.bg === "video") img = ytId(m.bgVideo);
+    else if (m.bg === "media" && m.url && !m.url.includes("spotify")) img = ytId(m.url);
+    if (img) el.style.backgroundImage = `url("https://i.ytimg.com/vi/${img}/mqdefault.jpg")`;
+    else if (m.bg === "solid") el.style.background = m.bgColor;
+    else if (m.bg === "gradient") el.style.background = `linear-gradient(150deg, ${m.bgColor1}, ${m.bgColor2})`;
+    else if (m.bg === "photo" && photoData) el.style.backgroundImage = `url("${photoData}")`;
+    else if (m.bg === "rain") el.style.background = "repeating-linear-gradient(100deg, rgba(255,255,255,.25) 0 1px, transparent 1px 7px), linear-gradient(180deg, #0b131d, #2a3a4a)";
+    else el.style.background = "radial-gradient(1px 1px at 30% 30%, #fff 99%, transparent), radial-gradient(1px 1px at 70% 60%, #fff 99%, transparent), linear-gradient(180deg, #050c1f, #2b5f92)";
+    if (m.url && m.url.includes("spotify")) { el.style.background = "#1db954"; el.textContent = "♪"; }
+  }
+  function snapshotMood(name) {
+    return {
+      id: Date.now().toString(36), name,
+      url: player || source === "spotify" ? $("url").value.trim() : "",
+      media: currentMedia(),
+      bg: settings.bg, bgColor: settings.bgColor, bgColor1: settings.bgColor1, bgColor2: settings.bgColor2, bgVideo: settings.bgVideo,
+      coverMode: settings.coverMode, coverStyle: settings.coverStyle, dim: settings.dim, blur: settings.blur || 0, shade: settings.shade || 0,
+      sound: settings.sound, layerOn: settings.layerOn, ambVol: settings.ambVol, customSound: settings.customSound || null
+    };
+  }
+  function applyMood(m) {
+    Object.assign(settings, {
+      bg: m.bg, bgColor: m.bgColor, bgColor1: m.bgColor1, bgColor2: m.bgColor2, bgVideo: m.bgVideo,
+      coverMode: m.coverMode, coverStyle: m.coverStyle, dim: m.dim, blur: m.blur || 0, shade: m.shade || 0,
+      sound: m.sound, layerOn: m.layerOn, ambVol: m.ambVol
+    });
+    if (m.customSound) { settings.customSound = m.customSound; customSound.load(m.customSound); }
+    $("dim").value = settings.dim; document.documentElement.style.setProperty("--dim", settings.dim / 100); applyBlur(); applyShade(); showAdj();
+    saveSettings(); applyBg();
+    if (m.url) {
+      sampleQueue = SAMPLE_VIDEOS.includes(m.url) ? SAMPLE_VIDEOS.slice(SAMPLE_VIDEOS.indexOf(m.url) + 1) : [];
+      $("url").value = m.url; loadVideo(m.url);
+    } else clearMedia();
+    soundChanged(false);
+  }
+  function renderMoods() {
+    $("moodNow").textContent = "Right now: " + moodSummary(snapshotMood(""));
+    const list = $("moodList"); list.replaceChildren();
+    const def = store.get("defaultMood", null);
+    if (!moods.length) {
+      const li = document.createElement("li"); li.className = "mood-empty";
+      li.textContent = "No moods yet. Set up your music, background, and sounds, then save them below.";
+      list.appendChild(li); return;
+    }
+    for (const m of moods) {
+      const li = document.createElement("li"); li.className = "mood";
+      const go = Object.assign(document.createElement("button"), { type: "button", className: "mood-go" });
+      const th = document.createElement("span"); th.className = "mood-thumb"; moodThumb(th, m);
+      const txt = document.createElement("span");
+      txt.append(Object.assign(document.createElement("b"), { textContent: m.name }), Object.assign(document.createElement("small"), { textContent: moodSummary(m) }));
+      go.append(th, txt);
+      go.addEventListener("click", () => { applyMood(m); closeMoods(); });
+      const star = Object.assign(document.createElement("button"), { type: "button", className: "mood-star", textContent: "Default" });
+      star.setAttribute("aria-pressed", String(def === m.id));
+      star.title = def === m.id ? "Focus Tube opens in this mood. Tap to stop" : "Open Focus Tube in this mood every time";
+      star.addEventListener("click", () => { store.set("defaultMood", def === m.id ? null : m.id); renderMoods(); });
+      const del = Object.assign(document.createElement("button"), { type: "button", className: "mood-del", textContent: "×", title: "Delete this mood" });
+      del.setAttribute("aria-label", "Delete " + m.name);
+      del.addEventListener("click", () => { moods = moods.filter(x => x.id !== m.id); if (def === m.id) store.set("defaultMood", null); saveMoods(); renderMoods(); });
+      li.append(go, star, del); list.appendChild(li);
+    }
+  }
+  $("moodSave").addEventListener("click", () => {
+    const name = $("moodName").value.trim() || `Mood ${moods.length + 1}`;
+    moods.unshift(snapshotMood(name)); saveMoods();
+    $("moodName").value = ""; renderMoods(); showSaveBox(false);
+  });
+  $("moodName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("moodSave").click(); } });
+  function placeMoods() {
+    const r = $("moodsBtn").getBoundingClientRect(), pop = $("moodPop");
+    const w = pop.offsetWidth, left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w));
+    pop.style.left = left + "px"; pop.style.top = (r.bottom + 10) + "px";
+    pop.style.setProperty("--arrow", Math.max(10, Math.min(w - 24, (left + w) - (r.left + r.width / 2) - 7)) + "px");
+  }
+  function showSaveBox(open) {
+    $("moodSaveBox").hidden = !open; $("moodAdd").hidden = open;
+    $("moodAdd").setAttribute("aria-expanded", String(open));
+    if (open) $("moodName").focus();
+  }
+  function openMoods() {
+    renderMoods();
+    $("moodPop").hidden = false;
+    showSaveBox(!moods.length);          // nothing saved yet: go straight to saving
+    placeMoods();
+    $("moodsBtn").setAttribute("aria-expanded", "true");
+    if (moods.length) $("moodList").querySelector(".mood-go").focus();
+  }
+  $("moodAdd").addEventListener("click", () => { $("moodNow").textContent = "Right now: " + moodSummary(snapshotMood("")); showSaveBox(true); });
+  function closeMoods() { $("moodPop").hidden = true; $("moodsBtn").setAttribute("aria-expanded", "false"); }
+  $("moodsBtn").addEventListener("click", (e) => { e.stopPropagation(); $("moodPop").hidden ? openMoods() : closeMoods(); });
+  document.addEventListener("click", (e) => {
+    if ($("moodPop").hidden) return;
+    const path = e.composedPath();   // still knows the pop-up even if the clicked row was just redrawn
+    if (!path.includes($("moodPop")) && !path.includes($("moodsBtn"))) closeMoods();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("moodPop").hidden) { closeMoods(); $("moodsBtn").focus(); } });
+  window.addEventListener("resize", () => { if (!$("moodPop").hidden) placeMoods(); });
 
   // ---------- To-do list ----------
   // Each task: { id, text, est (Pomodoros planned), done (Pomodoros finished), checked }
@@ -2202,38 +2637,34 @@ body.mini .card::after {
   const startUrl = store.get("url", DEFAULT_URL);
   $("url").value = startUrl;
   updateSoundPick();
+  if (settings.customSound && settings.customSound.type === "youtube") {
+    settings.customSound = null; if (settings.sound === "custom") settings.sound = "rain"; saveSettings(); updateSoundPick();
+  }
   if (settings.customSound) customSound.load(settings.customSound);
   if (SAMPLE_VIDEOS.includes(startUrl)) sampleQueue = SAMPLE_VIDEOS.slice(SAMPLE_VIDEOS.indexOf(startUrl) + 1);
-  if (startUrl) loadVideo(startUrl); else showAmbient();
+  const startMood = moods.find(m => m.id === store.get("defaultMood", null));
+  if (startMood) applyMood(startMood);
+  else if (startUrl) loadVideo(startUrl); else showAmbient();
 })();
 </script>
 <script>
 (() => {
   const STEPS = [
     {
-      ic: "▶", bg: "#e8eefc", title: "Add your music",
+      ic: "▶", bg: "#e8eefc", title: "Upload your content",
       guide: `<div class="m-col">
         <div class="m-row"><div class="m-field">youtube.com/playlist?list=PL…</div><div class="m-btn">Load</div></div>
         <div class="m-row">
           <div class="m-card m-good"><b>Playlist or album</b>Plays song after song<br><span class="m-tag ok">Best</span></div>
           <div class="m-card"><b>Single song or video</b>Repeats the same one<br><span class="m-tag meh">↻ Loops</span></div>
         </div></div>`,
-      body: `<p>Paste a <b>YouTube</b> or <b>Spotify</b> link in the box at the top and press <b>Load</b>. It plays when you press Start and pauses on breaks.</p>
-        <p>Use a <b>playlist or album</b> link so it moves on to the next song. A single song or video just repeats.</p>
-        <p class="tr-note">YouTube Mixes and private playlists won’t play. Not sure? Try <b>Sample video</b> under the link box.</p>`
+      body: `<p>Paste a <b>YouTube</b> or <b>Spotify</b> link at the top (or press <b>Load</b>). It plays when you press Start and pauses on breaks.</p>
+        <p>Use a <b>playlist or album</b> so it moves on to the next song. A single song just repeats.</p>
+        <p><b>Spotify:</b> log in at <b>open.spotify.com</b> in this browser for full songs, not 30-second previews.</p>
+        <p class="tr-note">Mixes and private playlists won’t play. Not sure? Tap <b>Try: YouTube</b> or <b>Spotify</b>.</p>`
     },
     {
-      ic: "🎧", bg: "#e3f6ea", title: "Full songs on Spotify",
-      guide: `<div class="m-col">
-        <div class="m-sp"><i></i><div><b>African classics</b><br>Fall · Davido<div class="bar"><span></span></div></div><span class="m-badge" style="background:#fff;color:#a3001d">0:30 preview</span></div>
-        <div class="m-row"><div class="m-field">open.spotify.com</div><div class="m-btn" style="background:#1db954;color:#06210f">Log in</div><span class="m-badge" style="background:#84c733;color:#10200a">= full songs</span></div>
-      </div>`,
-      body: `<p>Spotify only plays <b>30-second previews</b> unless you’re logged in.</p>
-        <p>Log in at <b>open.spotify.com</b> in the <b>same browser</b> you use for Focus Tube, then reload. Being logged into the Spotify app doesn’t count.</p>
-        <p class="tr-note">Chrome on a computer works best. Phones and iPads may only play previews.</p>`
-    },
-    {
-      ic: "🌧", bg: "#e6eef8", title: "Calm sounds, alone or layered",
+      ic: "🌧", bg: "#e6eef8", title: "Experiment with sound",
       guide: `<div class="m-col">
         <div class="m-row" style="justify-content:center"><span class="m-snd on">🌧</span><span class="m-snd">〰</span><span class="m-snd">☁</span><span class="m-snd">＋</span>
           <span class="m-chk" style="margin-left:6px"><span>✓</span>Layer under music</span></div>
@@ -2241,34 +2672,35 @@ body.mini .card::after {
           <div class="m-layer"><em>Your music</em><div class="m-wave"></div></div>
           <div class="m-layer"><em>🌧 Rain</em><div class="m-wave soft"></div></div>
         </div></div>`,
-      body: `<p>Pick <b>🌧 Rain</b>, <b>〰 Brown noise</b> or <b>☁ Soft white noise</b> in the bottom bar. Tap the lit one again to turn it off.</p>
+      body: `<p>Tap <b>🌧 Rain</b>, <b>〰 Brown noise</b>, or <b>☁ Soft white noise</b> in the bottom bar to play it. Tap the lit one again to stop.</p>
         <ul><li><b>No link loaded:</b> the sound plays on its own.</li>
-        <li><b>Tick “Layer under music”:</b> it plays <i>under</i> your YouTube or Spotify, with its own small volume slider.</li></ul>`
+        <li><b>Tick “Layer under music”:</b> it plays <i>under</i> your YouTube or Spotify, with its own volume.</li></ul>
+        <p>Tap <b>＋</b> to add your own: <b>upload an audio file</b> or paste a link to one. Tap <b>🎵</b> to change it.</p>`
     },
     {
-      ic: "🎵", bg: "#f3e9fb", title: "Use your own sound",
-      guide: `<div class="m-dlg">
-        <b>Your own background sound</b>
-        <div class="m-row"><div class="m-btn">Choose file</div><span>rain-at-night.mp3</span></div>
-        <div class="m-row"><div class="m-field">youtube.com/watch?v=10-hour-rain…</div><div class="m-btn">Use</div></div>
-      </div>`,
-      body: `<p>Tap <b>＋</b> next to the sounds to add your own. <b>Upload an audio file</b> (MP3, M4A, WAV) or <b>paste a link</b>: a YouTube video plays as sound only.</p>
-        <p>It works like the built-in sounds: on its own, or layered under your music. Tap <b>🎵</b> to change it.</p>`
-    },
-    {
-      ic: "🖼", bg: "#fdeee3", title: "Change the background",
+      ic: "🖼", bg: "#fdeee3", title: "Customize with presets",
       guide: `<div class="m-bgs">
         <div class="m-bg on" style="background:radial-gradient(1px 1px at 30% 30%,#fff 99%,transparent),radial-gradient(1px 1px at 70% 50%,#fff 99%,transparent),linear-gradient(180deg,#050c1f,#2b5f92)"><span>Stars</span></div>
         <div class="m-bg" style="background:repeating-linear-gradient(100deg,rgba(255,255,255,.25) 0 1px,transparent 1px 7px),linear-gradient(180deg,#0b131d,#2a3a4a)"><span>Rain</span></div>
-        <div class="m-bg" style="background:linear-gradient(150deg,#1e3e76,#7a3e8f)"><span>Colour</span></div>
+        <div class="m-bg" style="background:linear-gradient(150deg,#1e3e76,#7a3e8f)"><span>Color</span></div>
         <div class="m-bg" style="background:linear-gradient(135deg,#6b7a8f,#2f3a48)"><span>Your photo</span></div>
         <div class="m-bg" style="background:linear-gradient(180deg,#f7a25b,#c2366f 70%,#2b2156)"><span>Sunset</span></div>
         <div class="m-bg" style="background:linear-gradient(180deg,#5f7a8c,#25323d)"><span>Rain video</span></div>
         <div class="m-bg" style="background:linear-gradient(135deg,#c99a63,#6e4b2c)"><span>Puppies</span></div>
         <div class="m-bg" style="background:linear-gradient(135deg,#9aa3ad,#4d5560)"><span>Cats</span></div>
       </div>`,
-      body: `<p>Tap <b>🖼 Customize</b> at the top. Choose the <b>starry sky</b>, <b>rain</b>, a <b>colour or gradient</b>, <b>your own photo</b>, or a <b>calming video</b>.</p>
-        <p>Your YouTube music keeps playing behind it as sound only. With Spotify, you can show the <b>song or playlist cover art</b> instead.</p>`
+      body: `<p>Tap <b>🖼 Customize</b> at the top for the <b>starry sky</b>, <b>rain</b>, a <b>color</b>, <b>your own photo</b>, or a <b>calming video</b>. Or tap <b>Try: Scene</b> for a sunset.</p>
+        <p>With Spotify, you can show the <b>song or playlist cover art</b> instead.</p>`
+    },
+    {
+      ic: "💾", bg: "#eef0fb", title: "Save your mood",
+      guide: `<div class="m-dlg">
+        <b>Moods</b>
+        <div class="m-row" style="justify-content:space-between"><span style="display:flex;align-items:center;gap:6px"><i style="width:30px;height:20px;border-radius:4px;background:linear-gradient(180deg,#f7a25b,#c2366f);display:inline-block"></i><b style="font-size:.74rem">Sunset lofi</b></span><span class="m-badge" style="background:#13284d;color:#fff">Default</span></div>
+        <div class="m-row" style="border:1px dashed #c6ccd8;border-radius:7px;padding:5px 8px;color:#13284d;font-weight:700">＋ Save what’s on now</div>
+      </div>`,
+      body: `<p>A mood is a saved combo of a <b>background</b> (YouTube, Spotify, a preset or custom video, or an image) and <b>sounds</b> (YouTube, Spotify, built-in sounds, or layered sounds).</p>
+        <p>Tap <b>Moods</b> next to Load and tap one to switch to it. Tap <b>＋ Save what’s on now</b> to add one, and <b>Default</b> to open Focus Tube in that mood every time.</p>`
     },
     {
       ic: "☰", bg: "#eef6e4", title: "Plan with the to-do list",
@@ -2277,8 +2709,12 @@ body.mini .card::after {
         <div class="m-task active"><u></u><b>Read chapter 4</b><small>1/2</small></div>
         <div class="m-task done"><u>✓</u><b>Flashcards</b><small>1/1</small></div>
       </div>`,
-      body: `<p>Tap <b>☰</b> at the top. Add a task and guess <b>how many Pomodoros</b> it will take.</p>
-        <p>Click a task to work on it. Each finished focus session counts toward it (<b>1/2</b>), and you tick it off when it’s done.</p>`
+      body: `<p>Tap <b>☰</b>, add a task, and guess how many Pomodoros it needs. Each finished session counts toward it (<b>1/2</b>). Tick it off when it’s done.</p>
+        <div class="tr-extras"><b>Handy extras</b>
+          <ul><li><b>⚙</b> timer lengths, auto-start, and the alarm</li>
+          <li><b>⛶</b> full screen · <b>⤡</b> mini timer · <b>CC</b> YouTube captions</li>
+          <li><b>◐ Dim ⇆</b> dim, tint, or blur the background · <b>↺</b> starry sky</li>
+          <li><b>Play on breaks</b> keeps music going on breaks</li></ul></div>`
     }
   ];
 
