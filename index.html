@@ -1120,8 +1120,8 @@ body.full main { padding-block: 24px; }
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  // First visit on any device: this Bob Ross episode (backups below take over if it's ever removed)
-  const DEFAULT_URL = "https://www.youtube.com/watch?v=lLWEXRAnQd0&list=PLAEQD0ULngi67rwmhrkNjMZKvyCReqDV4";
+  // First visit: the starry sky with rain. The Bob Ross episode only plays from "Try: YouTube".
+  const DEFAULT_URL = "";
 
   // ---------- Storage (best effort) ----------
   const store = {
@@ -1613,7 +1613,7 @@ body.full main { padding-block: 24px; }
   // Plays when no YouTube or Spotify link is loaded. Loading a link stops it.
   const SOUNDS = { rain: "Rain", brown: "Brown noise", white: "Soft white noise", off: "Off" };
   const ambient = (() => {
-    let ctx = null, master = null, src = [], kind = null;
+    let ctx = null, master = null, src = [], kind = null, rainBuf = null;
     const api = { paused: true, muted: false, volume: .4, currentTime: 0 };
     function noise(seconds, fill) {
       const len = ctx.sampleRate * seconds, buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -1638,15 +1638,46 @@ body.full main { padding-block: 24px; }
         const g = ctx.createGain(); g.gain.value = .9;
         loop(noise(6, brown), g);
       } else if (kind === "rain") {
-        // Hiss of falling rain + a soft low rumble, gently swelling
-        const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800; bp.Q.value = .4;
-        const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 300;
-        const hiss = ctx.createGain(); hiss.gain.value = .55;
-        loop(noise(5, white), hp, bp, hiss);
+        // Soft, steady rain: a mellow wash (pink noise, high frequencies rolled off),
+        // scattered gentle droplets, and a faint low rumble. No harsh hiss.
+        const sr = ctx.sampleRate, secs = 12, len = sr * secs;
+        const fresh = !rainBuf;
+        const buf = rainBuf || (rainBuf = ctx.createBuffer(2, len, sr));   // made once, reused after
+        for (let c = 0; fresh && c < 2; c++) {
+          const d = buf.getChannelData(c);
+          // Pink noise (Paul Kellet's filter) for a soft, natural wash
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            b0 = .99886 * b0 + w * .0555179; b1 = .99332 * b1 + w * .0750759; b2 = .969 * b2 + w * .153852;
+            b3 = .8665 * b3 + w * .3104856; b4 = .55 * b4 + w * .5329522; b5 = -.7616 * b5 - w * .016898;
+            d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * .5362) * .055; b6 = w * .115926;
+          }
+          // Gentle droplets: short, quiet "pit" sounds at random times and pitches
+          const drops = secs * 55;
+          for (let k = 0; k < drops; k++) {
+            const at = Math.floor(Math.random() * (len - sr * .05));
+            const f = 900 + Math.random() * 2600, amp = .02 + Math.random() * .05;
+            const decay = 90 + Math.random() * 140, dur = Math.floor(sr * .04);
+            for (let j = 0; j < dur; j++) {
+              const t = j / sr;
+              d[at + j] += Math.sin(2 * Math.PI * f * t) * Math.exp(-t * decay) * amp;
+            }
+          }
+          // Blend the end into the start so the loop has no click
+          const fade = Math.floor(sr * .5);
+          for (let i = 0; i < fade; i++) { const a = i / fade; d[i] = d[i] * a + d[len - fade + i] * (1 - a); }
+        }
+        const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3200; lp.Q.value = .3;
+        const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 120;
+        const wash = ctx.createGain(); wash.gain.value = .9;
+        loop(buf, hp, lp, wash);
+        // Very slow swell, like rain getting a little heavier and lighter
         const lfo = ctx.createOscillator(), depth = ctx.createGain();
-        lfo.frequency.value = .08; depth.gain.value = .12; lfo.connect(depth).connect(hiss.gain); lfo.start(); src.push(lfo);
-        const rum = ctx.createGain(); rum.gain.value = .5;
-        loop(noise(7, brown), rum);
+        lfo.frequency.value = .05; depth.gain.value = .1; lfo.connect(depth).connect(wash.gain); lfo.start(); src.push(lfo);
+        const rumLp = ctx.createBiquadFilter(); rumLp.type = "lowpass"; rumLp.frequency.value = 400;
+        const rum = ctx.createGain(); rum.gain.value = .35;
+        loop(noise(7, brown), rumLp, rum);
       }
     }
     function level() {
