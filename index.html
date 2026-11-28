@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focus Tube</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2226%22%20fill%3D%22%2313284d%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%229%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%2042%20V26%20Q18%2018%2026%2018%20H42%20M78%2018%20H94%20Q102%2018%20102%2026%20V42%20M102%2078%20V94%20Q102%20102%2094%20102%20H78%20M42%20102%20H26%20Q18%20102%2018%2094%20V78%22/%3E%3Cpath%20d%3D%22M50%2042%20L80%2060%20L50%2078%20Z%22%20fill%3D%22%23fff%22%20stroke-width%3D%226%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Caveat:wght@500;600&display=swap">
 <style>
 /* Layout: full-bleed YouTube video behind a mode-tinted veil, one centered timer card, a slim video bar at the bottom. */
 :root {
-  --focus: 186, 73, 73;
-  --short: 56, 133, 138;
-  --long: 57, 112, 151;
+  --focus: 30, 62, 118;
+  --short: 24, 98, 108;
+  --long: 76, 62, 136;
+  /* Night sky: top, middle, horizon. Each session gets its own sky. */
+  --sky1: #050c1f; --sky2: #0c2246; --sky3: #2b5f92;
   --mode: var(--focus);
   --dim: 0;
   --ink: #ffffff;
@@ -34,9 +37,9 @@ body {
   margin: 0;
   font-family: var(--font-body);
   color: var(--ink);
-  background: rgb(var(--mode));
+  background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 55%, var(--sky3) 100%) fixed;
+  background-color: var(--sky1);
   overflow: hidden;
-  transition: background-color .6s ease;
 }
 button, input { font: inherit; }
 button { cursor: pointer; }
@@ -58,7 +61,27 @@ button { cursor: pointer; }
     rgba(var(--mode), var(--dim));
   transition: background-color .6s ease;
 }
-body.no-video #veil { background: rgb(var(--mode)); }
+body.no-video #veil { background: transparent; }
+:root[data-mode="short"] { --sky1: #031417; --sky2: #0a3139; --sky3: #22717a; }
+:root[data-mode="long"]  { --sky1: #0b0820; --sky2: #221a4a; --sky3: #5d4d93; }
+#sky { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+#splashSky { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.splash-in { position: relative; }
+
+/* Spotify: blurred cover art fills the background */
+#art {
+  position: fixed; inset: -60px; z-index: 0;
+  background-size: cover; background-position: center;
+  filter: blur(30px) saturate(1.25); transform: scale(1.08);
+  opacity: 0; transition: opacity .8s ease, background-image .8s ease;
+}
+body.spotify.has-art #art { opacity: 1; }
+body.spotify.has-art #veil {
+  background:
+    radial-gradient(ellipse at center, rgba(0,0,0,.05) 0%, rgba(0,0,0,.45) 100%),
+    linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.18)),
+    rgba(var(--mode), var(--dim));
+}
 
 /* ---------- Shell ---------- */
 .shell {
@@ -75,8 +98,16 @@ header {
   padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.18);
 }
 .brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -.01em; white-space: nowrap; }
+.brand-name { display: grid; line-height: 1.05; }
+.byline {
+  font-family: "Caveat", "Bradley Hand", "Segoe Script", cursive;
+  font-weight: 500; font-size: .95rem; letter-spacing: 0;
+  color: var(--ink-soft); margin-left: 1px;
+}
 .brand svg { width: 22px; height: 22px; }
-#urlForm { flex: 1 1 320px; display: flex; gap: 8px; min-width: 0; }
+#urlForm { flex: 1 1 320px; display: flex; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
+.url-hint { flex: 1 1 100%; order: 3; margin: 0; padding-left: 2px; font-size: .78rem; color: var(--ink-soft); }
+body.mini .url-hint { display: none; }
 #url {
   flex: 1; min-width: 0;
   padding: 9px 12px; border-radius: 8px;
@@ -100,7 +131,7 @@ header {
 #notice code { background: rgba(255,255,255,.15); padding: 1px 6px; border-radius: 4px; font-size: .85em; }
 
 /* ---------- Timer ---------- */
-main { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 0; }
+main { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 18px; min-height: 0; overflow-y: auto; padding-block: 8px; }
 .card {
   width: min(480px, 100%);
   background: var(--glass);
@@ -148,6 +179,11 @@ main { display: flex; flex-direction: column; align-items: center; justify-conte
 #message { font-size: 1.15rem; font-weight: 600; margin-top: 2px; }
 
 /* ---------- Video bar ---------- */
+/* YouTube progress bar you can drag (Spotify has its own on the card) */
+.seekrow { flex: 1 1 100%; display: flex; align-items: center; gap: 10px; font-size: .78rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.seekrow span { min-width: 3.2em; }
+.seekrow span:last-child { text-align: right; }
+#seek { flex: 1; min-width: 0; accent-color: #fff; cursor: pointer; }
 footer {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 10px 12px; border-radius: 10px;
@@ -214,9 +250,27 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 /* ---------- Spotify player ---------- */
 #spotifyWrap { width: min(480px, 100%); display: grid; gap: 8px; }
 #spotifyEmbed, #spotifyWrap iframe { display: block; width: 100%; border: 0; border-radius: 12px; min-height: 152px; }
+.sp-bar { display: flex; justify-content: center; }
+.sp-bar button {
+  border: 0; border-radius: 999px; padding: 6px 14px;
+  background: var(--glass-strong); color: var(--ink); font-size: .82rem; font-weight: 600;
+}
+.sp-bar button:hover { background: rgba(255,255,255,.3); }
+/* YouTube "Up next" preview */
+.upnext {
+  display: flex; align-items: center; gap: 10px; flex: 0 1 260px; min-width: 0;
+  padding: 4px 10px 4px 4px; border: 0; border-radius: 8px;
+  background: var(--glass-strong); color: var(--ink); text-align: left;
+}
+.upnext:hover { background: rgba(255,255,255,.3); }
+.upnext img { width: 64px; height: 36px; object-fit: cover; border-radius: 5px; flex: none; background: rgba(0,0,0,.3); }
+.upnext span { display: grid; min-width: 0; line-height: 1.25; }
+.upnext small { font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.upnext b { font-size: .8rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-hint { margin: 0; font-size: .8rem; line-height: 1.45; color: var(--ink-soft); text-align: center; }
 .sp-hint a { color: var(--ink); font-weight: 600; }
-body.spotify #vidMute, body.spotify #vidNext, body.spotify footer .slider { display: none !important; }
+body.spotify #vidMute, body.spotify footer label.slider:first-of-type { display: none !important; }
+body.spotify:not(.has-art) footer label.slider { display: none !important; }
 
 /* ---------- Video-on-breaks controls ---------- */
 .chip {
@@ -282,25 +336,74 @@ body.mini .card::after {
   content: ""; position: absolute; left: 0; bottom: 0; height: 3px;
   width: var(--progress, 0%); background: #fff; transition: width .3s linear;
 }
+/* ---------- Loading intro ---------- */
+#splash {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: linear-gradient(180deg, #050c1f 0%, #0c2246 55%, #2b5f92 100%); cursor: pointer;
+  transition: opacity .45s ease, visibility .45s;
+}
+#splash.out { opacity: 0; visibility: hidden; }
+.splash-in { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; }
+.splash-svg { width: 108px; height: auto; overflow: visible; margin-bottom: 14px; }
+.splash-svg .corners { stroke-dasharray: 100; stroke-dashoffset: 100; animation: ring-draw .7s ease-out forwards; }
+.splash-svg .play { transform-box: fill-box; transform-origin: center; animation: crown-pop .5s .55s cubic-bezier(.3,1.5,.5,1) both; }
+.splash-svg .frame { transform-origin: 60px 60px; animation: lock-on .5s 1.05s ease-in-out both; }
+.splash-word {
+  font-family: var(--font-display); font-weight: 700; font-size: 2.3rem; letter-spacing: -.02em;
+  opacity: 0; animation: fade-up .5s .45s ease-out forwards;
+}
+.splash-by {
+  font-family: "Caveat", "Bradley Hand", "Segoe Script", cursive; font-weight: 500; font-size: 1.5rem;
+  color: rgba(255,255,255,.82); opacity: 0; animation: fade-up .5s .8s ease-out forwards;
+}
+.splash-spin {
+  width: 22px; height: 22px; margin-top: 22px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,.25); border-top-color: #fff;
+  animation: spin .8s linear infinite;
+}
+@keyframes ring-draw { to { stroke-dashoffset: 0; } }
+@keyframes crown-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lock-on { 0% { transform: scale(1); } 45% { transform: scale(.9); } 100% { transform: scale(1); } }
+@keyframes hand-sweep { from { transform: rotate(-360deg); opacity: 0; } 15% { opacity: 1; } to { transform: rotate(0); opacity: 1; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .splash-svg .corners, .splash-svg .play, .splash-svg .frame, .splash-word, .splash-by { animation: none; opacity: 1; stroke-dashoffset: 0; }
 }
 </style>
 </head>
 <body class="no-video">
 
+<div id="splash" aria-hidden="true">
+  <canvas id="splashSky" aria-hidden="true"></canvas>
+  <div class="splash-in">
+    <svg class="splash-svg" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <g class="frame"><path class="corners" pathLength="100" d="M18 42 V26 Q18 18 26 18 H42 M78 18 H94 Q102 18 102 26 V42 M102 78 V94 Q102 102 94 102 H78 M42 102 H26 Q18 102 18 94 V78"/></g>
+      <path class="play" d="M50 42 L80 60 L50 78 Z" fill="currentColor" stroke-width="6"/>
+    </svg>
+    <div class="splash-word">Focus Tube</div>
+    <div class="splash-by">by TK Saccoh</div>
+    <div class="splash-spin"></div>
+  </div>
+</div>
+
+<canvas id="sky" aria-hidden="true"></canvas>
 <div id="stage"><div id="player"></div></div>
+<div id="art" aria-hidden="true"></div>
 <div id="veil"></div>
 
 <div class="shell">
   <header>
     <div class="brand">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
-      Focus Tube
+      <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 42 V26 Q18 18 26 18 H42 M78 18 H94 Q102 18 102 26 V42 M102 78 V94 Q102 102 94 102 H78 M42 102 H26 Q18 102 18 94 V78"/><path d="M50 42 L80 60 L50 78 Z" fill="currentColor" stroke-width="6"/></svg>
+      <span class="brand-name">Focus Tube<span class="byline">by TK Saccoh</span></span>
     </div>
     <form id="urlForm" autocomplete="off">
-      <input id="url" type="url" placeholder="Paste a YouTube or Spotify link" aria-label="YouTube or Spotify link">
+      <input id="url" type="url" placeholder="Insert a YouTube or Spotify playlist/song link" aria-label="YouTube or Spotify link" aria-describedby="urlHint">
       <button class="btn-ghost" type="submit">Load</button>
+      <p class="url-hint" id="urlHint">Insert a YouTube or Spotify playlist/song link, then press Load.</p>
     </form>
     <button class="btn-ghost" id="defaultVidBtn" type="button" aria-label="Go back to the default video" title="Go back to the default video">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
@@ -347,16 +450,25 @@ body.mini .card::after {
       </div>
     </div>
     <div id="spotifyWrap" hidden>
-      <div id="spotifyEmbed"></div>
+      <div class="sp-bar"><button id="spListBtn" type="button" aria-expanded="false">Show song list</button></div>
+      <div id="spotifySlot"><div id="spotifyEmbed"></div></div>
       <p class="sp-hint">Only hearing 30-second previews? Log in at <a href="https://open.spotify.com" target="_blank" rel="noopener">open.spotify.com</a> in this same browser, then reload this page.</p>
     </div>
   </main>
 
   <footer aria-label="Background video">
+    <div class="seekrow" id="seekRow" hidden>
+      <span id="seekCur">0:00</span>
+      <input id="seek" type="range" min="0" max="100" step="1" value="0" aria-label="Video position">
+      <span id="seekDur">0:00</span>
+    </div>
+    <button class="icon-btn" id="vidRestart" type="button" aria-label="Back to the start" title="Back to the start" disabled>
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zM18 6v12l-8.5-6z"/></svg>
+    </button>
     <button class="icon-btn" id="vidPlay" type="button" aria-label="Play video" disabled>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="vidPlayIcon" d="M8 5v14l11-7z"/></svg>
     </button>
-    <button class="icon-btn" id="vidNext" type="button" aria-label="Next video in playlist" disabled hidden>
+    <button class="icon-btn" id="vidNext" type="button" aria-label="Next" title="Next" disabled hidden>
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
     </button>
     <button class="icon-btn" id="vidMute" type="button" aria-label="Mute video" disabled>
@@ -366,6 +478,10 @@ body.mini .card::after {
       <span>Vol</span><input id="volume" type="range" min="0" max="100" value="40" aria-label="Video volume">
     </label>
     <div id="videoTitle">No video loaded</div>
+    <button class="upnext" id="upNext" type="button" title="Skip to this video" hidden>
+      <img id="upNextImg" alt="">
+      <span><small>Up next</small><b id="upNextTitle">Next video</b></span>
+    </button>
     <button class="chip" id="breakToggle" type="button" aria-pressed="false" title="Keep the video playing during breaks (B)">
       <span class="chip-dot" aria-hidden="true"></span>Play on breaks
     </button>
@@ -409,7 +525,7 @@ body.mini .card::after {
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const DEFAULT_URL = "https://www.youtube.com/watch?v=MxuHvYp69y0";
+  const DEFAULT_URL = "https://www.youtube.com/watch?v=IrqS9JMQzRA";
 
   // ---------- Storage (best effort) ----------
   const store = {
@@ -421,7 +537,7 @@ body.mini .card::after {
     focus: 25, short: 5, long: 15, interval: 4,
     autoBreak: false, autoFocus: false,
     focusOnly: true, alarm: true, alarmVol: 60,
-    volume: 40, muted: false, dim: 0
+    volume: 40, muted: false, dim: 0, spList: false
   }, store.get("settings", {}));
   const saveSettings = () => store.set("settings", settings);
 
@@ -450,6 +566,7 @@ body.mini .card::after {
     document.title = fmt(state.remaining) + " – " + (state.mode === "focus" ? "Time to focus!" : "Time for a break!");
     document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.mode === state.mode)));
     document.documentElement.style.setProperty("--mode", `var(${MODES[state.mode].color})`);
+    document.documentElement.dataset.mode = state.mode;
     updateBreakUI();
   }
 
@@ -629,7 +746,7 @@ body.mini .card::after {
           player.setVolume(settings.volume);
           settings.muted ? player.mute() : player.unMute();
           if (isPlaylist) { try { player.setLoop(true); } catch {} }
-          ["vidPlay", "vidMute", "vidNext"].forEach(id => $(id).disabled = false);
+          ["vidPlay", "vidMute", "vidNext", "vidRestart"].forEach(id => $(id).disabled = false);
           $("vidNext").hidden = !isPlaylist;
           updateTitle(); updateVideoButtons(); updateBreakUI();
           syncVideo();
@@ -683,6 +800,7 @@ body.mini .card::after {
   // ---------- Spotify ----------
   let source = "youtube";
   let spController = null, spReady = false, spPaused = true, spStarted = false, spApiPromise = null;
+  let spDur = 0; // length of the current song in ms, as reported by Spotify
 
   function parseSpotify(input) {
     const text = (input || "").trim();
@@ -708,10 +826,34 @@ body.mini .card::after {
     return spApiPromise;
   }
 
+  // Cover art comes from Spotify's public oEmbed endpoint (album/playlist/song artwork).
+  let artUri = null;
+  async function setArt(uri) {
+    if (!uri || uri === artUri) return;
+    artUri = uri;
+    const [, type, id] = uri.split(":");
+    try {
+      const r = await fetch("https://open.spotify.com/oembed?url=" + encodeURIComponent(`https://open.spotify.com/${type}/${id}`));
+      const j = await r.json();
+      if (!j.thumbnail_url || artUri !== uri || source !== "spotify") return;
+      const img = new Image();
+      img.onload = () => {
+        if (artUri !== uri) return;
+        $("art").style.backgroundImage = `url("${j.thumbnail_url}")`;
+        document.body.classList.add("has-art");
+      };
+      img.src = j.thumbnail_url;
+    } catch { /* no artwork: keep the plain session colour */ }
+  }
+
   function teardownSpotify() {
+    artUri = null;
+    document.body.classList.remove("has-art");
+    $("art").style.backgroundImage = "";
     if (spController) { try { spController.destroy(); } catch {} }
     spController = null; spReady = false; spPaused = true; spStarted = false;
     $("spotifyWrap").hidden = true;
+    $("vidNext").hidden = true; // YouTube shows it again only for playlists
     document.body.classList.remove("spotify");
     source = "youtube";
   }
@@ -731,29 +873,32 @@ body.mini .card::after {
     teardownSpotify();
     document.body.classList.add("spotify");
     source = "spotify";
-    $("vidNext").hidden = true;
+    $("vidNext").hidden = false;
     $("videoTitle").textContent = "Loading Spotify…";
     $("spotifyWrap").hidden = false;
-    $("spotifyWrap").replaceChildren(
-      Object.assign(document.createElement("div"), { id: "spotifyEmbed" }),
-      $("spotifyWrap").querySelector(".sp-hint") || document.createElement("p")
-    );
+    $("spotifySlot").replaceChildren(Object.assign(document.createElement("div"), { id: "spotifyEmbed" }));
+    $("upNext").hidden = true;
 
     let IFrameAPI;
     try { IFrameAPI = await loadSpotifyApi(); }
     catch { notice("Couldn’t reach Spotify. Check your internet connection and try again."); $("videoTitle").textContent = "Nothing loaded"; return; }
     if (source !== "spotify") return; // another link was loaded meanwhile
 
-    IFrameAPI.createController($("spotifyEmbed"), { uri: sp.uri, width: "100%", height: 152 }, (controller) => {
+    setArt(sp.uri);
+    IFrameAPI.createController($("spotifyEmbed"), { uri: sp.uri, width: "100%", height: spHeight() }, (controller) => {
       spController = controller;
       controller.addListener("ready", () => {
         spReady = true;
-        $("vidPlay").disabled = false;
+        ["vidPlay", "vidNext", "vidRestart"].forEach(id => $(id).disabled = false);
         $("videoTitle").textContent = "Spotify";
         updateVideoButtons(); updateBreakUI(); syncVideo();
       });
       controller.addListener("playback_update", (e) => {
+        // When the current song is reported, show that song's artwork.
+        const now = e.data.playingURI || (e.data.track && e.data.track.uri);
+        if (now && /^spotify:track:/.test(now)) setArt(now);
         spPaused = !!e.data.isPaused;
+        if (typeof e.data.duration === "number" && e.data.duration > 0) spDur = e.data.duration;
         if (e.data.position > 0) spStarted = true;
         updateVideoButtons();
       });
@@ -790,7 +935,93 @@ body.mini .card::after {
   }
 
   $("vidPlay").addEventListener("click", mediaToggle);
-  $("vidNext").addEventListener("click", () => { if (ready) player.nextVideo(); });
+  // Next: YouTube playlists skip to the next video. Spotify's embed has no "next" command,
+  // so we jump to the last second of the song and let the playlist move on by itself.
+  $("vidNext").addEventListener("click", () => {
+    try {
+      if (source === "spotify") {
+        if (!spReady || !spDur) return;
+        if (!spStarted) { spController.play(); spStarted = true; }
+        spController.seek(Math.max(0, spDur / 1000 - 1));
+        return;
+      }
+      if (ready) player.nextVideo();
+    } catch {}
+  });
+  // Restart: back to the start of the current song or video. The timer is not touched.
+  // ---------- YouTube progress bar ----------
+  let seeking = false;
+  const clock = (t) => {
+    t = Math.max(0, Math.floor(t));
+    const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = String(t % 60).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
+  };
+  function updateSeek() {
+    let d = 0;
+    if (source === "youtube" && ready) { try { d = player.getDuration() || 0; } catch {} }
+    $("seekRow").hidden = !d; // hidden for Spotify, before a video loads, and for live streams with no length
+    if (!d || seeking) return;
+    let cur = 0; try { cur = player.getCurrentTime() || 0; } catch {}
+    $("seek").max = Math.floor(d);
+    $("seek").value = Math.floor(cur);
+    $("seekCur").textContent = clock(cur);
+    $("seekDur").textContent = clock(d);
+  }
+  setInterval(() => { updateSeek(); updateUpNext(); }, 500);
+
+  // ---------- YouTube "Up next" ----------
+  const ytTitles = {};
+  let upNextId = null;
+  async function ytTitle(id) {
+    if (id in ytTitles) return ytTitles[id];
+    ytTitles[id] = null;
+    try {
+      const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+      ytTitles[id] = (await r.json()).title || null;
+    } catch {}
+    return ytTitles[id];
+  }
+  function updateUpNext() {
+    let next = null;
+    if (source === "youtube" && ready && isPlaylist) {
+      try {
+        const list = player.getPlaylist() || [], idx = player.getPlaylistIndex();
+        if (list.length > 1 && idx >= 0) next = list[(idx + 1) % list.length];
+      } catch {}
+    }
+    $("upNext").hidden = !next;
+    if (!next || next === upNextId) return;
+    upNextId = next;
+    $("upNextImg").src = `https://i.ytimg.com/vi/${next}/mqdefault.jpg`;
+    $("upNextTitle").textContent = "Next video";
+    $("upNext").title = "Skip to the next video";
+    ytTitle(next).then(t => { if (t && upNextId === next) { $("upNextTitle").textContent = t; $("upNext").title = "Skip to: " + t; } });
+  }
+  $("upNext").addEventListener("click", () => { if (ready) { try { player.nextVideo(); } catch {} } });
+
+  // ---------- Spotify song list (taller card) ----------
+  function spHeight() { return settings.spList ? 352 : 152; }
+  function applySpList() {
+    $("spListBtn").textContent = settings.spList ? "Hide song list" : "Show song list";
+    $("spListBtn").setAttribute("aria-expanded", String(settings.spList));
+    const ifr = $("spotifySlot").querySelector("iframe");
+    if (ifr) { ifr.height = spHeight(); ifr.style.height = spHeight() + "px"; }
+  }
+  $("spListBtn").addEventListener("click", () => { settings.spList = !settings.spList; saveSettings(); applySpList(); });
+  applySpList();
+  $("seek").addEventListener("pointerdown", () => { seeking = true; });
+  $("seek").addEventListener("input", () => { seeking = true; $("seekCur").textContent = clock(+$("seek").value); });
+  $("seek").addEventListener("change", () => {
+    if (ready) { try { player.seekTo(+$("seek").value, true); } catch {} }
+    seeking = false;
+  });
+
+  $("vidRestart").addEventListener("click", () => {
+    try {
+      if (source === "spotify") { if (spReady) spController.seek(0); return; }
+      if (ready) player.seekTo(0, true);
+    } catch {}
+  });
   $("vidMute").addEventListener("click", () => {
     if (!ready) return;
     player.isMuted() ? player.unMute() : player.mute();
@@ -854,6 +1085,112 @@ body.mini .card::after {
   document.documentElement.style.setProperty("--dim", settings.dim / 100);
   setMode("focus");
   setMini(!!settings.mini);
+
+  // ---------- Starry night sky (with twinkling and sparkling stars) ----------
+  function starSky(canvas, isVisible) {
+    const ctx = canvas.getContext("2d");
+    const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let w = 0, h = 0, dpr = 1, base = null, twinklers = [], sparklers = [], seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647; // same sky every time
+
+    function build() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      if (!w || !h) return;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      seed = 7; twinklers = []; sparklers = [];
+      base = document.createElement("canvas");
+      base.width = canvas.width; base.height = canvas.height;
+      const b = base.getContext("2d");
+      b.scale(dpr, dpr);
+
+      // Faint Milky Way band running down from the top-left
+      for (let i = 0; i < 26; i++) {
+        const t = i / 25, x = w * (0.02 + t * 0.35) + (rand() - .5) * 60, y = h * t * 0.9;
+        const r = 60 + rand() * 120;
+        const g = b.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, "rgba(160,190,255,0.05)"); g.addColorStop(1, "rgba(160,190,255,0)");
+        b.fillStyle = g; b.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+
+      // Stars: lots of tiny ones, fewer bigger ones; fade out near the horizon
+      const count = Math.round(w * h / 1400);
+      for (let i = 0; i < count; i++) {
+        const x = rand() * w, y = Math.pow(rand(), 1.15) * h * 0.97;
+        const big = rand();
+        const r = big > .985 ? 1.6 + rand() * .8 : big > .9 ? 1 + rand() * .5 : .35 + rand() * .55;
+        const a = (0.45 + rand() * 0.55) * (1 - Math.max(0, (y / h - .75) * 2.4));
+        const star = { x, y, r, a, speed: .6 + rand() * 1.8, phase: rand() * Math.PI * 2 };
+        if (r > 1.6 && sparklers.length < 7) sparklers.push(star);
+        else if (rand() < .14) twinklers.push(star);
+        else dot(b, x, y, r, a);
+      }
+
+      // Dark hills along the bottom
+      b.fillStyle = "rgba(3,8,20,0.85)";
+      b.beginPath(); b.moveTo(0, h);
+      for (let x = 0; x <= w; x += 20) b.lineTo(x, h - 14 - 10 * Math.sin(x / 140) - 6 * Math.sin(x / 47 + 1));
+      b.lineTo(w, h); b.closePath(); b.fill();
+    }
+    function dot(c, x, y, r, a) {
+      c.globalAlpha = a; c.fillStyle = "#fff";
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+      if (r > .9) { // soft glow round brighter stars
+        const g = c.createRadialGradient(x, y, 0, x, y, r * 4);
+        g.addColorStop(0, "rgba(190,215,255,0.35)"); g.addColorStop(1, "rgba(190,215,255,0)");
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 4, 0, Math.PI * 2); c.fill();
+      }
+      c.globalAlpha = 1;
+    }
+    function sparkle(c, s, t) {
+      // A bright star that flares into a four-point sparkle now and then
+      const pulse = Math.pow(Math.max(0, Math.sin(t * s.speed * .7 + s.phase)), 6);
+      dot(c, s.x, s.y, s.r, .85 + .15 * pulse);
+      if (pulse < .02) return;
+      const len = s.r * (5 + 9 * pulse);
+      c.save(); c.globalAlpha = pulse; c.strokeStyle = "#e8f0ff"; c.lineWidth = .9; c.lineCap = "round";
+      c.beginPath(); c.moveTo(s.x - len, s.y); c.lineTo(s.x + len, s.y); c.moveTo(s.x, s.y - len); c.lineTo(s.x, s.y + len); c.stroke();
+      c.globalAlpha = pulse * .5; c.lineWidth = .6; const d = len * .45;
+      c.beginPath(); c.moveTo(s.x - d, s.y - d); c.lineTo(s.x + d, s.y + d); c.moveTo(s.x + d, s.y - d); c.lineTo(s.x - d, s.y + d); c.stroke();
+      c.restore();
+    }
+    function frame(now) {
+      if (!base) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(base, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const t = now / 1000;
+      for (const s of twinklers) dot(ctx, s.x, s.y, s.r, s.a * (.35 + .65 * (.5 + .5 * Math.sin(t * s.speed + s.phase))));
+      for (const s of sparklers) sparkle(ctx, s, t);
+    }
+    let last = 0;
+    function loop(now) {
+      requestAnimationFrame(loop);
+      if (document.hidden || !isVisible() || now - last < 33) return; // ~30fps, and only when the sky can be seen
+      last = now; frame(now);
+    }
+    build(); frame(0);
+    window.addEventListener("resize", () => { build(); frame(performance.now()); });
+    if (!still) requestAnimationFrame(loop);
+  }
+  starSky($("sky"), () => document.body.classList.contains("no-video") && !document.body.classList.contains("has-art"));
+  starSky($("splashSky"), () => !!document.getElementById("splash"));
+
+  // ---------- Loading intro: show for at least 1.8s, then fade out ----------
+  (function () {
+    const splash = $("splash"), shownAt = Date.now();
+    let gone = false;
+    const hide = () => {
+      if (gone) return; gone = true;
+      splash.classList.add("out");
+      setTimeout(() => splash.remove(), 600);
+    };
+    const whenLoaded = () => setTimeout(hide, Math.max(0, 1800 - (Date.now() - shownAt)));
+    if (document.readyState === "complete") whenLoaded(); else window.addEventListener("load", whenLoaded);
+    setTimeout(hide, 4000);            // never block the page for long
+    splash.addEventListener("click", hide); // click to skip
+  })();
 
   const startUrl = store.get("url", DEFAULT_URL);
   $("url").value = startUrl;
