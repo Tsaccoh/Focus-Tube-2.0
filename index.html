@@ -126,7 +126,8 @@ body[data-bg="media"].spotify.has-art #veil {
   height: 100%;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  padding: 14px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px));
+  /* Leave room for the phone's clock/camera area at the top and the home bar at the bottom */
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   max-width: 980px; margin: 0 auto;
 }
 
@@ -883,6 +884,18 @@ footer { min-width: 0; max-width: 100%; }
 /* Keep the app still: no page bounce, no drag-scrolling, no double-tap zoom */
 html, body { overscroll-behavior: none; touch-action: manipulation; }
 body { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+#tasks { top: calc(96px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 700px) { #tasks { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); } }
+body.mini .card { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+
+/* Phones and iPads: extra breathing room below the clock/battery bar and above the home bar */
+@media (hover: none) and (pointer: coarse) {
+  .shell {
+    padding-top: calc(30px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+}
 </style>
 </head>
 <body class="no-video">
