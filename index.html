@@ -67,7 +67,8 @@ button { cursor: pointer; }
 body.no-video #veil { background: transparent; }
 
 /* ---------- Custom backgrounds (Customize) ---------- */
-#bgLayer, #rain, #bgStage { position: fixed; inset: 0; z-index: 0; display: none; }
+#bgLayer, #rain { position: fixed; inset: 0; z-index: 0; display: none; }
+#bgStage { position: fixed; inset: 0; z-index: 0; display: block; visibility: hidden; }
 #rain { width: 100%; height: 100%; background: linear-gradient(180deg, #0b131d 0%, #17232f 55%, #2a3a4a 100%); }
 #bgLayer { background-size: cover; background-position: center; }
 #bgStage { overflow: hidden; }
@@ -78,7 +79,7 @@ body.no-video #veil { background: transparent; }
 }
 body[data-bg="solid"] #bgLayer, body[data-bg="gradient"] #bgLayer, body[data-bg="photo"] #bgLayer { display: block; }
 body[data-bg="rain"] #rain { display: block; }
-body[data-bg="video"] #bgStage { display: block; }
+body[data-bg="video"] #bgStage { visibility: visible; }
 /* With any custom background, the YouTube link plays as sound only */
 body:not([data-bg="media"]) #stage { opacity: 0; }
 body:not([data-bg="media"]) #veil {
@@ -776,7 +777,7 @@ body.full main { padding-block: 24px; }
 @media (max-width: 760px) { .tool-btn.mood-btn { width: auto; padding: 0 12px; } .mood-txt { display: inline; } }
 
 /* ---------- Phones: slimmer bottom bar ---------- */
-.sounds-btn, .brk-short, .sp-app { display: none; }
+.sounds-btn, .brk-short { display: none; }
 @media (max-width: 560px) {
   .sounds-btn { display: inline-flex; }
   .sounds-btn[aria-expanded="true"] { background: #fff; color: #10172a; }
@@ -799,16 +800,78 @@ body.full main { padding-block: 24px; }
   #breakToggle .chip-dot { width: 24px; height: 14px; }
   #breakToggle .chip-dot::after { width: 10px; height: 10px; }
   #breakToggle[aria-pressed="true"] .chip-dot::after { transform: translateX(10px); }
-  .sp-app { display: block; text-align: center; padding: 9px 12px; border-radius: 10px; background: #1db954; color: #04210f; font-weight: 700; font-size: .88rem; text-decoration: none; }
 }
-@media (hover: none) and (min-width: 561px) { .sp-app { display: block; text-align: center; padding: 9px 12px; border-radius: 10px; background: #1db954; color: #04210f; font-weight: 700; font-size: .88rem; text-decoration: none; } }
 
 /* iPad portrait and other mid-size screens: keep the bottom bar on one line */
 @media (min-width: 561px) and (max-width: 900px) {
-  #videoTitle { display: none; }
-  footer { flex-wrap: nowrap; }
+  #videoTitle, #upNext { display: none !important; }
+  footer { flex-wrap: wrap; }
   footer .slider input { width: 80px; }
   .layer-tog { font-size: .76rem; }
+}
+#layerTip { pointer-events: none; bottom: calc(var(--foot-h, 110px) + 12px); }
+#layerTip button { pointer-events: auto; }
+
+/* Never let anything push the page wider than the screen */
+html, body { overflow-x: hidden; }
+footer { min-width: 0; max-width: 100%; }
+@media (max-width: 560px) {
+  #upNext, #vidNext { display: none !important; }
+  footer .slider { display: none; }          /* phones use their own volume buttons */
+}
+/* Short phones with Spotify loaded: a more compact timer so nothing overlaps */
+@media (max-width: 560px) and (max-height: 720px) {
+  body.spotify .card { padding-top: 14px; padding-bottom: 16px; }
+  body.spotify #time { font-size: 4rem; margin: 2px 0 8px; }
+  body.spotify #startBtn { height: 46px; }
+  body.spotify main { gap: 10px; }
+}
+
+/* Short phones (like iPhone SE): a little tighter everywhere */
+@media (max-width: 560px) and (max-height: 680px) {
+  .card { padding-top: 14px; padding-bottom: 16px; }
+  #time { font-size: 4.2rem; margin: 2px 0 8px; }
+  #startBtn { height: 48px; }
+  main { gap: 10px; }
+  .tr-guide { height: 92px !important; }
+  .tr-body { font-size: .86rem !important; line-height: 1.42 !important; }
+  .tr-body p { margin-bottom: 6px; }
+  .tr-wrap { gap: 10px; padding: 14px 16px 12px; }
+  .tr-head h2 { font-size: 1.1rem; }
+  .tr-extras { margin-top: 6px; padding: 6px 9px; font-size: .76rem !important; }
+  .tr-extras ul { gap: 1px; }
+  #tour { height: min(610px, calc(100dvh - 16px)); }
+}
+
+/* Phones: the one-time layer tip is a slim full-width strip just above the bottom bar */
+@media (max-width: 560px) {
+  #layerTip {
+    left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+    transform: none; max-width: none; padding: 8px 8px 8px 12px; gap: 8px; font-size: .78rem; line-height: 1.35;
+  }
+  #layerTip::after { display: none; }
+  #layerTip button { padding: 6px 10px; }
+}
+/* Very narrow phones: a smaller logo so the icons stay beside it */
+@media (max-width: 380px) {
+  .brand { font-size: 1rem; gap: 6px; }
+  .brand svg { width: 20px; height: 20px; }
+  .byline { font-size: .82rem; }
+  .tool-btn { width: 32px; height: 32px; }
+  .tools { gap: 3px; }
+  #adjSlider { width: 64px; }
+  .adj-mode { min-width: 0; }
+  header { gap: 8px; }
+}
+
+/* Narrow phones: tabs sit below the full-screen and mini buttons instead of under them */
+@media (max-width: 380px) {
+  body:not(.mini) .card { padding-top: 40px !important; }
+  body:not(.mini) #fullBtn, body:not(.mini) #miniBtn { top: 6px; }
+}
+@media (max-width: 380px) and (max-height: 680px) {
+  body:not(.mini) #time { font-size: 3.8rem !important; margin: 0 0 6px !important; }
+  body:not(.mini) #startBtn { height: 44px !important; }
 }
 </style>
 </head>
@@ -851,9 +914,9 @@ body.full main { padding-block: 24px; }
       <button class="btn-ghost" type="submit">Load</button>
         <button class="tool-btn mood-btn" id="moodsBtn" type="button" data-label="Save and switch between setups" aria-label="Moods: save and switch between setups" aria-expanded="false" aria-controls="moodPop"><span class="mood-txt">Moods</span></button>
       <p class="url-hint" id="urlHint"><span class="hint-long">Try:</span><span class="hint-short">Try:</span>
-        <button type="button" class="try-btn" id="sampleVideo">YouTube</button>
-        <button type="button" class="try-btn" data-url="https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ">Spotify</button>
         <button type="button" class="try-btn" id="sampleScene" title="Puts a calm sunset-over-the-ocean video in the background">Scene</button>
+        <button type="button" class="try-btn" data-url="https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ">Spotify</button>
+        <button type="button" class="try-btn" id="sampleVideo">YouTube</button>
         <button type="button" class="new-here" data-open-tour><i>?</i>New here?</button>
       </p>
     </form>
@@ -906,7 +969,7 @@ body.full main { padding-block: 24px; }
         <button id="skipBtn" type="button" aria-label="Skip to next session" title="Skip">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.5v13a1 1 0 0 0 1.5.86L17 13v5a1 1 0 0 0 2 0V6a1 1 0 0 0-2 0v5L6.5 4.64A1 1 0 0 0 5 5.5z"/></svg>
         </button>
-        <button id="miniBreakBtn" type="button" aria-pressed="false" aria-label="Play video on breaks (B)" title="Play video on breaks (B)">
+        <button id="miniBreakBtn" type="button" aria-pressed="false" aria-label="Play music on breaks" title="Play music on breaks">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>
         </button>
       </div>
@@ -921,8 +984,7 @@ body.full main { padding-block: 24px; }
     </div>
     <div id="spotifyWrap" hidden>
       <div id="spotifySlot"><div id="spotifyEmbed"></div></div>
-      <a class="sp-app" id="spAppLink" href="https://open.spotify.com" target="_blank" rel="noopener">Play full songs in the Spotify app ↗</a>
-      <p class="sp-hint">Only hearing 30-second previews? Log in at <a href="https://open.spotify.com" target="_blank" rel="noopener">open.spotify.com</a> in this same browser, then reload this page.</p>
+      <p class="sp-hint">Only hearing previews? <a href="https://open.spotify.com" target="_blank" rel="noopener">Log into Spotify</a> in this browser, then reload Focus Tube for full-length songs.</p>
     </div>
   </main>
 
@@ -963,7 +1025,7 @@ body.full main { padding-block: 24px; }
       <img id="upNextImg" alt="">
       <span><small>Up next</small><b id="upNextTitle">Next video</b></span>
     </button>
-    <button class="chip" id="breakToggle" type="button" aria-pressed="false" title="Keep the video playing during breaks (B)">
+    <button class="chip" id="breakToggle" type="button" aria-pressed="false" title="Keep your music playing during breaks">
       <span class="chip-dot" aria-hidden="true"></span><span class="brk-long">Play on breaks</span><span class="brk-short">Breaks</span>
     </button>
   </footer>
@@ -1260,7 +1322,7 @@ body.full main { padding-block: 24px; }
     settings.mini = on; saveSettings();
     document.body.classList.toggle("mini", on);
     $("miniIcon").setAttribute("d", on ? "M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" : "M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7");
-    const label = on ? "Expand timer (M)" : "Minimize timer (M)";
+    const label = on ? "Expand timer" : "Minimize timer";
     $("miniBtn").setAttribute("aria-label", label); $("miniBtn").title = label;
   }
   $("miniBtn").addEventListener("click", () => setMini(!settings.mini));
@@ -1361,7 +1423,17 @@ body.full main { padding-block: 24px; }
     n.innerHTML = html; n.hidden = false;
   }
 
-  async function loadVideo(url) {
+  // Is anything audible right now? (used to keep music going when switching samples)
+  function musicPlaying() {
+    try {
+      if (source === "spotify") return spReady && !spPaused;
+      if (player && ready) return videoPlaying();
+      return !ambient.paused;
+    } catch { return false; }
+  }
+  let resumeAfterLoad = false;
+  async function loadVideo(url, keepBg) {
+    resumeAfterLoad = state.running || musicPlaying();
     const sp = parseSpotify(url);
     if (sp) return loadSpotify(sp, url);
     const parsed = parseYouTube(url);
@@ -1369,6 +1441,8 @@ body.full main { padding-block: 24px; }
     if (!parsed) { notice("That doesn’t look like a YouTube or Spotify link. Paste a link like <code>youtube.com/watch?v=…</code> or <code>open.spotify.com/playlist/…</code>."); return; }
     teardownSpotify();
     stopAmbient();
+    // Loading a YouTube video shows it: switch back from a scene, color or photo background
+    if (!keepBg && settings.bg !== "media") setBg({ bg: "media" });
     notice(location.protocol === "file:" ? fileNotice
       : parsed.mix ? "That link is a YouTube Mix, which YouTube doesn’t let other sites play as a list, so just this video will play. For a full list, use a normal playlist link." : "");
     store.set("url", SAMPLE_VIDEOS.includes(url) ? "" : url);   // samples are never remembered
@@ -1419,6 +1493,7 @@ body.full main { padding-block: 24px; }
           updateTitle(); updateVideoButtons(); updateBreakUI();
           updateSoundPick(); maybeShowLayerTip();
           syncVideo();
+          if (resumeAfterLoad) { resumeAfterLoad = false; try { player.playVideo(); } catch {} }
         },
         onStateChange(e) {
           if (e.data === YT.PlayerState.ENDED && !isPlaylist) { player.seekTo(0); player.playVideo(); }
@@ -1591,7 +1666,6 @@ body.full main { padding-block: 24px; }
     if (source !== "spotify") return; // another link was loaded meanwhile
 
     setPlaylistArt(sp.uri);
-    { const [, t, id] = sp.uri.split(":"); $("spAppLink").href = `https://open.spotify.com/${t}/${id}`; }
     IFrameAPI.createController($("spotifyEmbed"), { uri: sp.uri, width: "100%", height: spHeight() }, (controller) => {
       spController = controller;
       controller.addListener("ready", () => {
@@ -1601,6 +1675,7 @@ body.full main { padding-block: 24px; }
         $("videoTitle").textContent = "Spotify";
         applySpList();
         updateVideoButtons(); updateBreakUI(); syncVideo();
+        if (resumeAfterLoad) { resumeAfterLoad = false; try { if (!spStarted) { spController.play(); spStarted = true; } else spController.resume(); } catch {} }
       });
       controller.addListener("playback_update", (e) => {
         // When the current song is reported, show that song's artwork.
@@ -1790,6 +1865,8 @@ body.full main { padding-block: 24px; }
   function maybeShowLayerTip() {
     if (store.get("layerTipSeen", false) || settings.layerOn) return;
     $("layerTip").hidden = false;
+    if (typeof measureFooter === "function") measureFooter();
+    setTimeout(() => { $("layerTip").hidden = true; store.set("layerTipSeen", true); }, 12000);   // fades away on its own
   }
   $("layerTipOk").addEventListener("click", () => { $("layerTip").hidden = true; store.set("layerTipSeen", true); });
   function showAmbient() {
@@ -1945,8 +2022,9 @@ body.full main { padding-block: 24px; }
     if (f) document.documentElement.style.setProperty("--foot-h", Math.ceil(innerHeight - f.getBoundingClientRect().top + 8) + "px");
   }
   window.addEventListener("resize", measureFooter);
-  function applyCC() {
+  function applyCC(fromButton) {
     measureFooter();
+    const wasPlaying = fromButton && ready && player && videoPlaying();
     document.body.classList.toggle("cc", !!settings.cc && source === "youtube" && !!player);
     $("vidCC").setAttribute("aria-pressed", String(!!settings.cc));
     $("vidCC").title = settings.cc ? "Captions on (tap to turn off)" : "Captions";
@@ -1957,10 +2035,11 @@ body.full main { padding-block: 24px; }
         player.setOption("captions", "track", { languageCode: (navigator.language || "en").slice(0, 2) });
       } else player.unloadModule("captions");
     } catch {}
-    setTimeout(syncVideo, 250);   // switching captions can pause YouTube; resume if the timer is running
+    // Switching captions can pause YouTube: if it was playing, keep it playing
+    if (fromButton) setTimeout(() => { if (wasPlaying || state.running) { try { player.playVideo(); } catch {} } }, 250);
   }
   $("vidCC").addEventListener("click", () => {
-    settings.cc = !settings.cc; saveSettings(); applyCC();
+    settings.cc = !settings.cc; saveSettings(); applyCC(true);
     if (settings.cc && settings.bg !== "media") notice("Captions show on the video itself. Your background is set to something else, so switch Customize back to <b>Video / cover art</b> to see them.");
   });
 
@@ -2339,36 +2418,64 @@ body.full main { padding-block: 24px; }
   }
   function hidePoster() { $("bgPoster").classList.add("gone"); }
 
-  async function setBgVideo(url) {
-    const parsed = parseYouTube(url);
-    if (!parsed || !parsed.id) { notice("That background video link doesn’t look right. Pick a preset or paste a YouTube video link."); return; }
-    if (bgPlayer && bgPlayerUrl === url) { try { bgPlayer.playVideo(); } catch {} return; }
-    showPoster(parsed.id);
-    bgPlayerUrl = url;
-    // Reuse the player we already have: swapping the video is much faster than building a new player
-    if (bgPlayer && bgReady) {
-      try { bgPlayer.mute(); bgPlayer.loadVideoById({ videoId: parsed.id }); } catch {}
-      return;
-    }
-    if (bgPlayer) { bgPending = parsed.id; return; }   // first player still starting: switch once it's ready
-    try { await loadApi(); } catch { notice("Couldn’t reach YouTube for the background video."); return; }
+  // The background-video player is built once, early and muted, so tapping a scene
+  // starts it straight away (iPads only allow that if it happens right on the tap).
+  function makeBgPlayer(id, play) {
     bgPlayer = new YT.Player("bgPlayer", {
-      videoId: parsed.id,
-      playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, origin: location.origin },
+      videoId: id,
+      playerVars: { autoplay: play ? 1 : 0, mute: 1, controls: 0, disablekb: 1, rel: 0, playsinline: 1, iv_load_policy: 3, fs: 0, origin: location.origin },
       events: {
         onReady(e) {
           bgReady = true; e.target.mute();
           if (bgPending) { e.target.loadVideoById({ videoId: bgPending }); bgPending = null; }
-          else e.target.playVideo();
+          else if (settings.bg === "video") e.target.playVideo();
         },
         onStateChange(e) {
-          if (e.data === YT.PlayerState.PLAYING) hidePoster();
+          if (e.data === YT.PlayerState.PLAYING) {
+            if (settings.bg !== "video") { e.target.pauseVideo(); return; }
+            hidePoster(); resumeMusicIfNeeded();
+          }
           if (e.data === YT.PlayerState.ENDED) { e.target.seekTo(0); e.target.playVideo(); }   // loop
         },
-        onError() { hidePoster(); notice("That background video can’t play on other sites. Pick a different one in Customize."); }
+        onError() { hidePoster(); if (settings.bg === "video") notice("That background video can’t play on other sites. Pick a different one in Customize."); }
       }
     });
   }
+  // Starting a background video can make some phones pause other audio: put the music back on
+  let musicWasOn = false;
+  function keepMusicThroughBgSwitch() { musicWasOn = state.running || musicPlaying(); }
+  function resumeMusicIfNeeded() {
+    if (!musicWasOn) return; musicWasOn = false;
+    setTimeout(() => {
+      if (musicPlaying()) return;
+      try {
+        if (source === "spotify" && spReady) spController.resume();
+        else if (player && ready) player.playVideo();
+        else if (useAmbient()) ambient.play();
+      } catch {}
+    }, 300);
+  }
+  function setBgVideo(url) {
+    const parsed = parseYouTube(url);
+    if (!parsed || !parsed.id) { notice("That background video link doesn’t look right. Pick a preset or paste a YouTube video link."); return; }
+    if (bgPlayer && bgReady && bgPlayerUrl === url) { try { bgPlayer.mute(); bgPlayer.playVideo(); } catch {} return; }
+    showPoster(parsed.id);
+    bgPlayerUrl = url;
+    if (bgPlayer && bgReady) { try { bgPlayer.mute(); bgPlayer.loadVideoById({ videoId: parsed.id }); } catch {} return; }
+    if (bgPlayer) { bgPending = parsed.id; return; }          // still starting: switch once it's ready
+    if (window.YT && YT.Player) makeBgPlayer(parsed.id, true);
+    else loadApi().then(() => { if (!bgPlayer) makeBgPlayer(parsed.id, true); }).catch(() => notice("Couldn’t reach YouTube for the background video."));
+  }
+  // Warm up the player a moment after the page opens, paused on the sunset scene
+  function warmBgPlayer() {
+    if (bgPlayer) return;
+    loadApi().then(() => {
+      if (bgPlayer) return;
+      bgPlayerUrl = BG_VIDEOS[0].url;
+      makeBgPlayer(parseYouTube(BG_VIDEOS[0].url).id, false);
+    }).catch(() => {});
+  }
+  setTimeout(warmBgPlayer, 2500);
   function stopBgVideo() { if (bgPlayer) { try { bgPlayer.pauseVideo(); } catch {} } }
 
   function applyBg() {
@@ -2401,7 +2508,7 @@ body.full main { padding-block: 24px; }
   BG_VIDEOS.forEach(v => {
     const c = document.createElement("button");
     c.type = "button"; c.className = "chipbtn"; c.textContent = v.name; c.dataset.url = v.url;
-    c.addEventListener("click", () => setBg({ bg: "video", bgVideo: v.url }));
+    c.addEventListener("click", () => { keepMusicThroughBgSwitch(); setBg({ bg: "video", bgVideo: v.url }); });
     $("presetRow").appendChild(c);
   });
   $("bgVideoUse").addEventListener("click", () => {
@@ -2439,7 +2546,7 @@ body.full main { padding-block: 24px; }
   $("customizeBtn").addEventListener("click", () => { applyBg(); $("customize").showModal(); });
 
   // Sample scene: the sunset-over-the-ocean video in the background
-  $("sampleScene").addEventListener("click", () => setBg({ bg: "video", bgVideo: BG_VIDEOS[0].url }));
+  $("sampleScene").addEventListener("click", () => { keepMusicThroughBgSwitch(); setBg({ bg: "video", bgVideo: BG_VIDEOS[0].url }); });
 
   // ---------- Moods: save and switch whole setups ----------
   const BG_NAMES = { media: "Starry sky", stars: "Starry sky", rain: "Rain", solid: "Solid color", gradient: "Gradient", photo: "Your photo", video: "Calming video" };
@@ -2500,7 +2607,7 @@ body.full main { padding-block: 24px; }
     saveSettings(); applyBg();
     if (m.url) {
       sampleQueue = SAMPLE_VIDEOS.includes(m.url) ? SAMPLE_VIDEOS.slice(SAMPLE_VIDEOS.indexOf(m.url) + 1) : [];
-      $("url").value = m.url; loadVideo(m.url);
+      $("url").value = m.url; loadVideo(m.url, true);
     } else clearMedia();
     soundChanged(false);
   }
@@ -2684,7 +2791,7 @@ body.full main { padding-block: 24px; }
   if (SAMPLE_VIDEOS.includes(startUrl)) sampleQueue = SAMPLE_VIDEOS.slice(SAMPLE_VIDEOS.indexOf(startUrl) + 1);
   const startMood = moods.find(m => m.id === store.get("defaultMood", null));
   if (startMood) applyMood(startMood);
-  else if (startUrl) loadVideo(startUrl); else showAmbient();
+  else if (startUrl) loadVideo(startUrl, true); else showAmbient();
 })();
 </script>
 <script>
@@ -2701,7 +2808,7 @@ body.full main { padding-block: 24px; }
       body: `<p>Paste a <b>YouTube</b> or <b>Spotify</b> link at the top (or press <b>Load</b>). It plays when you press Start and pauses on breaks.</p>
         <p>Use a <b>playlist or album</b> so it moves on to the next song. A single song just repeats.</p>
         <p><b>Spotify:</b> log in at <b>open.spotify.com</b> in this browser for full songs, not 30-second previews.</p>
-        <p class="tr-note">Mixes and private playlists won’t play. Not sure? Tap <b>Try: YouTube</b> or <b>Spotify</b>.</p>`
+        <p class="tr-note">Mixes and private playlists won’t play. Not sure? Tap <b>Try: Spotify</b> or <b>YouTube</b>.</p>`
     },
     {
       ic: "🌧", bg: "#e6eef8", title: "Experiment with sound",
