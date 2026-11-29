@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Focus Tube</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -879,6 +879,10 @@ footer { min-width: 0; max-width: 100%; }
   body:not(.mini) #time { font-size: 3.8rem !important; margin: 0 0 6px !important; }
   body:not(.mini) #startBtn { height: 44px !important; }
 }
+
+/* Keep the app still: no page bounce, no drag-scrolling, no double-tap zoom */
+html, body { overscroll-behavior: none; touch-action: manipulation; }
+body { position: fixed; inset: 0; width: 100%; height: 100%; }
 </style>
 </head>
 <body class="no-video">
@@ -2903,6 +2907,10 @@ footer { min-width: 0; max-width: 100%; }
   });
   document.querySelectorAll("[data-open-tour]").forEach(b => b.addEventListener("click", () => window.openTour()));
 })();
+
+  // iPhones and iPads ignore the zoom setting above, so block pinch-zoom here too
+  ["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+  document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 </script>
 </body>
 </html>
